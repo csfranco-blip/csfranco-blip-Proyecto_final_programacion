@@ -1,2 +1,15 @@
-## primera prueba 
+### Listar tokens
+GET http://127.0.0.1:8000/api/tokens
 
+### primera prueba
+POST http://127.0.0.1:8000/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "testuser",
+    "email": "testuser@example.com",
+    "password": "testpassword"
+}
+ 
+### segunda prueba
+POST http://
