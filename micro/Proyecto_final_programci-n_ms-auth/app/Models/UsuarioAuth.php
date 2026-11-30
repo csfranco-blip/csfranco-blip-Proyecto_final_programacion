@@ -1,6 +1,6 @@
 <?php
 
-namespace app\Models;
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
@@ -10,12 +10,12 @@ class UsuarioAuth extends Model
     public $timestamps = false;
     protected $fillable = [
         'nombre',
-        'email',
-        'password',
+        'correo',
+        'contrasena',
         'rol',
         'token'
     ];
     protected $hidden = [
-        'password'
+        'contrasena'
     ];
 }

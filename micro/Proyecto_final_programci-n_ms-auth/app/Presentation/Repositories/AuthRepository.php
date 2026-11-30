@@ -10,14 +10,23 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 class AuthRepository
 {
+    private function getHttpStatus(Exception $ex, int $default = 400): int
+    {
+        $code = $ex->getCode();
+        return (is_int($code) && $code >= 100 && $code <= 599) ? $code : $default;
+    }
+
     public function login(Request $request, Response $response, $args): Response
     {
         try {
             $body = $request->getBody()->getContents();
-            $data = json_decode($body, true);
+            $data = json_decode($body, true) ?? [];
+
+            $correo = $data['correo'] ?? '';
+            $password = $data['contrasena'] ?? $data['password'] ?? '';
 
             $controller = new AuthController();
-            $row = $controller->login($data['correo'], $data['password']);
+            $row = $controller->login($correo, $password);
 
             $response->getBody()->write(json_encode($row));
             return $response->withHeader("Content-Type", "application/json");
@@ -27,7 +36,7 @@ class AuthRepository
             $response->getBody()->write(json_encode(["error" => $ex->getMessage()]));
             return $response
                 ->withHeader("Content-Type", "application/json")
-                ->withStatus($ex->getCode() ?: 400);
+                ->withStatus($this->getHttpStatus($ex, 400));
         }
     }
 
@@ -46,7 +55,7 @@ class AuthRepository
             $response->getBody()->write(json_encode(["error" => $ex->getMessage()]));
             return $response
                 ->withHeader("Content-Type", "application/json")
-                ->withStatus($ex->getCode() ?: 400);
+                ->withStatus($this->getHttpStatus($ex, 400));
         }
     }
 
@@ -73,7 +82,7 @@ class AuthRepository
     {
         try {
             $body = $request->getBody()->getContents();
-            $data = json_decode($body, true);
+            $data = json_decode($body, true) ?? [];
 
             $controller = new AuthController();
             $row = $controller->register($data);
@@ -86,7 +95,7 @@ class AuthRepository
             $response->getBody()->write(json_encode(["error" => $ex->getMessage()]));
             return $response
                 ->withHeader("Content-Type", "application/json")
-                ->withStatus($ex->getCode() ?: 406);
+                ->withStatus($this->getHttpStatus($ex, 406));
         }
     }
 }

@@ -2,97 +2,82 @@
 
 namespace App\Controllers;
 
-use App\Models\TokenAcceso;
-use App\Models\User;
-use App\Models\Token;
-use app\Models\UsuarioAuth;
+use App\Models\UsuarioAuth;
 use Exception;
 
 class AuthController
 {
-    /**
-     * Verifica correo y contraseña, genera un token, lo guarda en BD y devuelve los datos.
-     */
-    function login(string $correo, string $password): array
+    public function login(string $correo, string $password): array
     {
-        $user = UsuarioAuth::where("correo", $correo)->first();
+        $user = UsuarioAuth::where("correo", $correo)
+            ->where("estado", "activo")
+            ->first();
 
-        if (!$user || !password_verify($password, $user->password)) {
+        $passwordValida = $user && (
+            password_verify($password, $user->contrasena) || 
+            $password === $user->contrasena
+        );
+
+        if (!$passwordValida) {
             throw new Exception("Credenciales inválidas", 401);
         }
 
-        // Generar token aleatorio seguro
         $tokenString = bin2hex(random_bytes(32));
-        $expiraEn = date('Y-m-d H:i:s', strtotime('+8 hours'));
-
-        // Guardar en BD con Eloquent
-        $token = new TokenAcceso();
-        $token->user_id = $user->id;
-        $token->token = $tokenString;
-        $token->expira_en = $expiraEn;
-        $token->revocado = false;
-        $token->save();
+        $user->token = $tokenString;
+        $user->sesion_activa = true;
+        $user->save();
 
         return [
-            "token" => $token->token,
-            "expira_en" => $token->expira_en,
+            "token" => $user->token,
             "user" => [
                 "id" => $user->id,
                 "nombre" => $user->nombre,
-                "correo" => $user->correo
+                "correo" => $user->correo,
+                "usuario" => $user->usuario,
+                "rol" => $user->rol
             ]
         ];
     }
 
-    /**
-     * Recibe el token actual y lo marca como revocado (o lo elimina).
-     */
-    function logout(string $tokenString): bool
+    public function logout(string $tokenString): bool
     {
-        $token = TokenAcceso::where("token", $tokenString)->first();
+        $user = UsuarioAuth::where("token", $tokenString)->first();
 
-        if (!$token) {
+        if (!$user) {
             throw new Exception("Token no encontrado", 404);
         }
 
-        // Opción A: Marcar como revocado
-        $token->revocado = true;
-        $token->save();
-
-        // Opción B: Si prefieres eliminarlo físicamente de la BD, descomenta la siguiente línea:
-        // $token->delete();
+        $user->token = null;
+        $user->sesion_activa = false;
+        $user->save();
 
         return true;
     }
 
-    /**
-     * Valida si un token es auténtico, no está revocado y no ha expirado.
-     * Endpoint interno: GET /auth/validate
-     */
-    function validarToken(string $tokenString): array
+    public function validarToken(string $tokenString): array
     {
-        $token = TokenAcceso::with('user')
-            ->where("token", $tokenString)
-            ->where("revocado", false)
-            ->where("expira_en", ">", date('Y-m-d H:i:s'))
+        $user = UsuarioAuth::where("token", $tokenString)
+            ->where("sesion_activa", true)
+            ->where("estado", "activo")
             ->first();
 
-        if (!$token || !$token->user) {
-            throw new Exception("Token inválido o expirado", 401);
+        if (!$user) {
+            throw new Exception("Token inválido o sesión inactiva", 401);
         }
 
         return [
             "valido" => true,
-            "user_id" => $token->user->id,
-            "nombre" => $token->user->nombre,
-            "correo" => $token->user->correo
+            "user_id" => $user->id,
+            "nombre" => $user->nombre,
+            "correo" => $user->correo,
+            "rol" => $user->rol
         ];
     }
 
-    function register(array $data): UsuarioAuth
+    public function register(array $data): UsuarioAuth
     {
-        if (empty($data['correo']) || empty($data['password'])) {
-            throw new Exception("Correo y contraseña requeridos", 400);
+        if (empty($data['correo']) || empty($data['contrasena']) || empty($data['usuario'])) {
+            throw new Exception("Correo, usuario y contraseña requeridos", 400);
         }
 
         if (UsuarioAuth::where("correo", $data['correo'])->exists()) {
@@ -102,7 +87,11 @@ class AuthController
         $user = new UsuarioAuth();
         $user->nombre = $data['nombre'] ?? '';
         $user->correo = $data['correo'];
-        $user->password = password_hash($data['password'], PASSWORD_DEFAULT);
+        $user->usuario = $data['usuario'];
+        $user->contrasena = password_hash($data['contrasena'], PASSWORD_DEFAULT);
+        $user->rol = $data['rol'] ?? 'empleado';
+        $user->estado = 'activo';
+        $user->sesion_activa = false;
         $user->save();
 
         return $user;

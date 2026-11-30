@@ -6,10 +6,24 @@ POST http://127.0.0.1:8000/api/auth/register
 Content-Type: application/json
 
 {
-    "username": "testuser",
-    "email": "testuser@example.com",
-    "password": "testpassword"
+    "nombre": "Carlos Ramirez",
+    "correo": "carlos@empresa.com",
+    "usuario": "carlosr",
+    "contrasena": "testpassword",
+    "rol": "empleado"
 }
  
 ### segunda prueba
-POST http://
+POST http://127.0.0.1:8000/api/auth/login
+Content-Type: application/json
+
+{
+    "correo": "admin@empresa.com",
+    "contrasena": "admin123"
+}
+
+GET http://127.0.0.1:8000/api/auth/validate
+Authorization: Bearer c59743212134df5a6adde76ab709151c34e71e553fbe61f2582ca596645d2770
+
+
+

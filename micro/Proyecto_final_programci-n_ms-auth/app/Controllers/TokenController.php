@@ -2,41 +2,46 @@
 
 namespace App\Controllers;
 
-use App\Models\TokenAcceso;
+use App\Models\UsuarioAuth;
 use Illuminate\Database\Eloquent\Collection;
 
 class TokenController
 {
-    function get_tokens(): Collection
+    public function get_tokens(): Collection
     {
-        return TokenAcceso::with('user')->get();
+        // Devuelve los usuarios que tienen un token asignado
+        return UsuarioAuth::whereNotNull('token')
+            ->get(['id', 'nombre', 'correo', 'usuario', 'rol', 'token', 'sesion_activa']);
     }
 
-    function find_token(int $id): TokenAcceso
+    public function find_token(int $id): UsuarioAuth
     {
-        return TokenAcceso::with('user')->findOrFail($id);
+        // Busca por ID del usuario
+        return UsuarioAuth::findOrFail($id, ['id', 'nombre', 'correo', 'token', 'sesion_activa']);
     }
 
-    function get_by_user(int $userId): Collection
+    public function get_by_user(int $userId): Collection
     {
-        return TokenAcceso::where('user_id', $userId)
-            ->where('revocado', false)
-            ->where('expira_en', '>', date('Y-m-d H:i:s'))
-            ->get();
+        return UsuarioAuth::where('id', $userId)
+            ->where('sesion_activa', true)
+            ->whereNotNull('token')
+            ->get(['id', 'nombre', 'correo', 'token', 'sesion_activa']);
     }
 
-    function revoke(int $id): TokenAcceso
+    public function revoke(int $id): UsuarioAuth
     {
-        $token = TokenAcceso::findOrFail($id);
-        $token->revocado = true;
-        $token->save();
-        return $token;
+        $user = UsuarioAuth::findOrFail($id);
+        $user->sesion_activa = false;
+        $user->save();
+        return $user;
     }
 
-    function delete(int $id): TokenAcceso
+    public function delete(int $id): UsuarioAuth
     {
-        $token = TokenAcceso::findOrFail($id);
-        $token->delete();
-        return $token;
+        $user = UsuarioAuth::findOrFail($id);
+        $user->token = null;
+        $user->sesion_activa = false;
+        $user->save();
+        return $user;
     }
 }
