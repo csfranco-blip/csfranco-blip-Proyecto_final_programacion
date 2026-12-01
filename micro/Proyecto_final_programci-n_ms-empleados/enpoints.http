@@ -1,0 +1,49 @@
+@baseUrl = http://127.0.0.1:8000
+@empleadosId = 1
+
+### Obtener todos los empleados
+GET {{baseUrl}}/empleados
+
+### Obtener empleado por ID
+GET {{baseUrl}}/empleados/{{empleadosId}}
+
+### Buscar empleado por documento
+GET {{baseUrl}}/empleados/documento/1000123456
+
+### Crear nuevo empleado
+POST {{baseUrl}}/empleados
+Content-Type: application/json
+
+{
+  "nombres": "Andres",
+  "apellidos": "Gomez",
+  "documento": "1000987654",
+  "correo": "andres.gomez@empresa.com",
+  "telefono": "3101234567",
+  "cargo": "Desarrollador",
+  "area": "Tecnologia",
+  "fecha_ingreso": "2026-11-30",
+  "estado": "activo"
+}
+
+### Actualizar empleado
+PUT {{baseUrl}}/empleados/{{empleadosId}}
+Content-Type: application/json
+
+{
+  "nombres": "Carlos Alberto",
+  "apellidos": "Ramirez",
+  "correo": "carlos.ramirez@empresa.com",
+  "telefono": "3001234567",
+  "cargo": "Analista Senior",
+  "area": "Tecnologia",
+  "fecha_ingreso": "2024-01-15"
+}
+
+### Cambiar estado del empleado (activo / inactivo)
+PATCH {{baseUrl}}/empleados/{{empleadosId}}/estado
+Content-Type: application/json
+
+{
+  "estado": "inactivo"
+}

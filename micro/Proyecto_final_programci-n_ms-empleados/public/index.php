@@ -8,11 +8,15 @@ require __DIR__ . '/../vendor/autoload.php';
 
 require_once __DIR__ . '/../app/global/database_config.php';
 
-require __DIR__ . '/../app/Routes/endpoints.php'; 
-
-
 $app = AppFactory::create();
+
+$app->addBodyParsingMiddleware();
+$app->addRoutingMiddleware();
+$app->addErrorMiddleware(true, true, true);
+
 require_once __DIR__ . '/../app/Middlewares/cors.php';
+
+require __DIR__ . '/../app/Presentation/Routers/endpoints.php';
 
 $app->get('/', function (Request $request, Response $response, $args) {
     $response->getBody()->write("Hello world!");

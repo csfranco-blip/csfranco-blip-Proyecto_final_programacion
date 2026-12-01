@@ -10,95 +10,94 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 class EmpleadoRepository
 {
+    private EmpleadoController $controller;
 
-    public function all(Request $request, Response $response, $args): Response
+    public function __construct()
+    {
+        $this->controller = new EmpleadoController();
+    }
+
+    public function all(Request $request, Response $response): Response
     {
         $params = $request->getQueryParams();
         $estado = $params['estado'] ?? null;
-        $area = $params['area'] ?? null;
+        $area   = $params['area'] ?? null;
 
-        $controller = new EmpleadoController();
-        $rows = $controller->index($estado, $area);
-        $response->getBody()->write($rows->toJson());
-        return $response->withHeader("Content-Type", "application/json");
+        $empleados = $this->controller->index($estado, $area);
+        $response->getBody()->write($empleados->toJson());
+
+        return $response->withHeader('Content-Type', 'application/json');
     }
 
-    public function show(Request $request, Response $response, $args): Response
+    public function show(Request $request, Response $response, array $args): Response
     {
         try {
-            $id = (int) $args['id'];
-            $controller = new EmpleadoController();
-            $row = $controller->show($id);
-            $response->getBody()->write($row->toJson());
-            return $response->withHeader("Content-Type", "application/json");
-        } catch (ModelNotFoundException $ex) {
-            return $response->withStatus(404);
+            $empleado = $this->controller->show((int) $args['id']);
+            $response->getBody()->write($empleado->toJson());
+            return $response->withHeader('Content-Type', 'application/json');
+        } catch (ModelNotFoundException $e) {
+            $response->getBody()->write(json_encode(['error' => 'Empleado no encontrado']));
+            return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
         }
     }
 
-    public function buscarPorDocumento(Request $request, Response $response, $args): Response
+    public function buscarPorDocumento(Request $request, Response $response, array $args): Response
     {
         try {
-            $documento = $args['documento'];
-            $controller = new EmpleadoController();
-            $row = $controller->buscarPorDocumento($documento);
-            $response->getBody()->write($row->toJson());
-            return $response->withHeader("Content-Type", "application/json");
-        } catch (ModelNotFoundException $ex) {
-            return $response->withStatus(404);
+            $empleado = $this->controller->buscarPorDocumento($args['documento']);
+            $response->getBody()->write($empleado->toJson());
+            return $response->withHeader('Content-Type', 'application/json');
+        } catch (ModelNotFoundException $e) {
+            $response->getBody()->write(json_encode(['error' => 'Empleado no encontrado']));
+            return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
         }
     }
 
-    public function create(Request $request, Response $response, $args): Response
+    public function create(Request $request, Response $response): Response
     {
         try {
-            $body = $request->getBody()->getContents();
-            $data = json_decode($body, true);
-            $controller = new EmpleadoController();
-            $row = $controller->store($data);
-            $response->getBody()->write($row->toJson());
-            return $response->withHeader("Content-Type", "application/json");
-        } catch (Exception $ex) {
-            $response->getBody()->write(json_encode(['error' => $ex->getMessage()]));
-            return $response->withStatus($ex->getCode() ?: 400)->withHeader("Content-Type", "application/json");
+            $data = $request->getParsedBody() ?? [];
+            $empleado = $this->controller->store($data);
+            $response->getBody()->write($empleado->toJson());
+            return $response->withStatus(201)->withHeader('Content-Type', 'application/json');
+        } catch (Exception $e) {
+            $code = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 400;
+            $response->getBody()->write(json_encode(['error' => $e->getMessage()]));
+            return $response->withStatus($code)->withHeader('Content-Type', 'application/json');
         }
     }
 
-    public function update(Request $request, Response $response, $args): Response
+    public function update(Request $request, Response $response, array $args): Response
     {
         try {
-            $id = (int) $args['id'];
-            $body = $request->getBody()->getContents();
-            $data = json_decode($body, true);
-            $controller = new EmpleadoController();
-            $row = $controller->update($id, $data);
-            $response->getBody()->write($row->toJson());
-            return $response->withHeader("Content-Type", "application/json");
-        } catch (ModelNotFoundException $ex) {
-            return $response->withStatus(404);
-        } catch (Exception $ex) {
-            $response->getBody()->write(json_encode(['error' => $ex->getMessage()]));
-            return $response->withStatus($ex->getCode() ?: 400)->withHeader("Content-Type", "application/json");
+            $data = $request->getParsedBody() ?? [];
+            $empleado = $this->controller->update((int) $args['id'], $data);
+            $response->getBody()->write($empleado->toJson());
+            return $response->withHeader('Content-Type', 'application/json');
+        } catch (ModelNotFoundException $e) {
+            $response->getBody()->write(json_encode(['error' => 'Empleado no encontrado']));
+            return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
+        } catch (Exception $e) {
+            $code = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 400;
+            $response->getBody()->write(json_encode(['error' => $e->getMessage()]));
+            return $response->withStatus($code)->withHeader('Content-Type', 'application/json');
         }
     }
 
-    public function cambiarEstado(Request $request, Response $response, $args): Response
+    public function cambiarEstado(Request $request, Response $response, array $args): Response
     {
         try {
-            $id = (int) $args['id'];
-            $body = $request->getBody()->getContents();
-            $data = json_decode($body, true);
+            $data = $request->getParsedBody() ?? [];
             $estado = $data['estado'] ?? null;
-
-            $controller = new EmpleadoController();
-            $row = $controller->cambiarEstado($id, $estado);
-            $response->getBody()->write($row->toJson());
-            return $response->withHeader("Content-Type", "application/json");
-        } catch (ModelNotFoundException $ex) {
-            return $response->withStatus(404);
-        } catch (Exception $ex) {
-            $response->getBody()->write(json_encode(['error' => $ex->getMessage()]));
-            return $response->withStatus($ex->getCode() ?: 400)->withHeader("Content-Type", "application/json");
+            $empleado = $this->controller->cambiarEstado((int) $args['id'], $estado);
+            $response->getBody()->write($empleado->toJson());
+            return $response->withHeader('Content-Type', 'application/json');
+        } catch (ModelNotFoundException $e) {
+            $response->getBody()->write(json_encode(['error' => 'Empleado no encontrado']));
+            return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
+        } catch (Exception $e) {
+            $response->getBody()->write(json_encode(['error' => $e->getMessage()]));
+            return $response->withStatus(400)->withHeader('Content-Type', 'application/json');
         }
     }
 }

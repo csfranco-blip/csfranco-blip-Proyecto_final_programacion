@@ -58,9 +58,19 @@ class EmpleadoController
         return $empleado;
     }
 
-    function update(int $id, array $data): Empleado
+      public function update(int $id, array $data): Empleado
     {
         $empleado = Empleado::findOrFail($id);
+
+        if (isset($data['documento']) && $data['documento'] !== $empleado->documento) {
+            $docDuplicado = Empleado::where('documento', $data['documento'])
+                ->where('id', '!=', $id)
+                ->exists();
+
+            if ($docDuplicado) {
+                throw new Exception("El documento ya está en uso por otro empleado.", 400);
+            }
+        }
 
         if (isset($data['correo']) && $data['correo'] !== $empleado->correo) {
             $correoDuplicado = Empleado::where('correo', $data['correo'])
@@ -72,18 +82,18 @@ class EmpleadoController
             }
         }
 
-        $empleado->nombres = $data['nombres'] ?? $empleado->nombres;
-        $empleado->apellidos = $data['apellidos'] ?? $empleado->apellidos;
-        $empleado->correo = $data['correo'] ?? $empleado->correo;
-        $empleado->telefono = $data['telefono'] ?? $empleado->telefono;
-        $empleado->cargo = $data['cargo'] ?? $empleado->cargo;
-        $empleado->area = $data['area'] ?? $empleado->area;
+        $empleado->nombres       = $data['nombres'] ?? $empleado->nombres;
+        $empleado->apellidos     = $data['apellidos'] ?? $empleado->apellidos;
+        $empleado->documento     = $data['documento'] ?? $empleado->documento;
+        $empleado->correo        = $data['correo'] ?? $empleado->correo;
+        $empleado->telefono      = $data['telefono'] ?? $empleado->telefono;
+        $empleado->cargo         = $data['cargo'] ?? $empleado->cargo;
+        $empleado->area          = $data['area'] ?? $empleado->area;
         $empleado->fecha_ingreso = $data['fecha_ingreso'] ?? $empleado->fecha_ingreso;
         $empleado->save();
 
         return $empleado;
     }
-
     function cambiarEstado(int $id, ?string $estado = null): Empleado
     {
         $empleado = Empleado::findOrFail($id);
