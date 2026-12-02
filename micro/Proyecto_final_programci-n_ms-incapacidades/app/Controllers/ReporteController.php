@@ -14,15 +14,17 @@ class ReporteController
             'total_incapacidades' => Incapacidad::count(),
             'dias_totales_incapacidad' => (int) Incapacidad::sum('dias_incapacidad'),
             'por_estado' => [
-                'Radicada' => Incapacidad::where('estado', 'Radicada')->count(),
-                'En Revisión' => Incapacidad::where('estado', 'En Revisión')->count(),
-                'Aprobada' => Incapacidad::where('estado', 'Aprobada')->count(),
-                'Rechazada' => Incapacidad::where('estado', 'Rechazada')->count(),
-                'Pagada' => Incapacidad::where('estado', 'Pagada')->count(),
+                'registrada' => Incapacidad::where('estado', 'registrada')->count(),
+                'en_revision' => Incapacidad::where('estado', 'en_revision')->count(),
+                'aprobada' => Incapacidad::where('estado', 'aprobada')->count(),
+                'rechazada' => Incapacidad::where('estado', 'rechazada')->count(),
+                'finalizada' => Incapacidad::where('estado', 'finalizada')->count(),
             ],
             'por_tipo' => [
                 'enfermedad_general' => Incapacidad::where('tipo', 'enfermedad_general')->count(),
+                'accidente_laboral' => Incapacidad::where('tipo', 'accidente_laboral')->count(),
                 'licencia_medica' => Incapacidad::where('tipo', 'licencia_medica')->count(),
+                'incapacidad_temporal' => Incapacidad::where('tipo', 'incapacidad_temporal')->count(),
             ]
         ];
     }

@@ -5,7 +5,7 @@ namespace App\Controllers;
 use App\Models\Incapacidad;
 use Illuminate\Database\Eloquent\Collection;
 
-class IncapacidadesController
+class IncapacidadController
 {
     function get_incapacidades(): Collection
     {
@@ -28,7 +28,7 @@ class IncapacidadesController
         $incapacidad->entidad_medica = $data["entidad_medica"];
         $incapacidad->observaciones = $data["observaciones"] ?? null;
         $incapacidad->dias_incapacidad = $data["dias_incapacidad"];
-        $incapacidad->estado = $data["estado"] ?? 'Radicada';
+        $incapacidad->estado = $data["estado"] ?? 'registrada';
         $incapacidad->save();
         return $incapacidad;
     }

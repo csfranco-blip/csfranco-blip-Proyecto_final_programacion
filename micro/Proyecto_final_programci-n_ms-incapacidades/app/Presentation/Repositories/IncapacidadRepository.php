@@ -2,7 +2,7 @@
 
 namespace App\Presentation\Repositories;
 
-use App\Controllers\IncapacidadesController;
+use App\Controllers\IncapacidadController;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -11,7 +11,7 @@ class IncapacidadRepository
 {
     public function all(Request $request, Response $response, $args): Response
     {
-        $controller = new IncapacidadesController();
+        $controller = new IncapacidadController();
         $rows = $controller->get_incapacidades();
         $response->getBody()->write($rows->toJson());
         return $response->withHeader("Content-Type", "application/json");
@@ -21,7 +21,7 @@ class IncapacidadRepository
     {
         try {
             $id = $args['id'];
-            $controller = new IncapacidadesController();
+            $controller = new IncapacidadController();
             $row = $controller->find_incapacidad($id);
             $response->getBody()->write($row->toJson());
             return $response->withHeader("Content-Type", "application/json");
@@ -33,9 +33,8 @@ class IncapacidadRepository
     public function create(Request $request, Response $response, $args): Response
     {
         try {
-            $body = $request->getBody()->getContents();
-            $data = json_decode($body, true);
-            $controller = new IncapacidadesController();
+            $data = $this->getBodyData($request);
+            $controller = new IncapacidadController();
             $row = $controller->create($data);
             $response->getBody()->write($row->toJson());
             return $response->withHeader("Content-Type", "application/json");
@@ -48,9 +47,8 @@ class IncapacidadRepository
     {
         try {
             $id = $args['id'];
-            $body = $request->getBody()->getContents();
-            $data = json_decode($body, true);
-            $controller = new IncapacidadesController();
+            $data = $this->getBodyData($request);
+            $controller = new IncapacidadController();
             $row = $controller->update($id, $data);
             $response->getBody()->write($row->toJson());
             return $response->withHeader("Content-Type", "application/json");
@@ -63,12 +61,23 @@ class IncapacidadRepository
     {
         try {
             $id = $args['id'];
-            $controller = new IncapacidadesController();
+            $controller = new IncapacidadController();
             $row = $controller->delete($id);
             $response->getBody()->write($row->toJson());
             return $response->withHeader("Content-Type", "application/json");
         } catch (ModelNotFoundException $ex) {
             return $response->withStatus(404);
         }
+    }
+
+    private function getBodyData(Request $request): array
+    {
+        $data = $request->getParsedBody();
+
+        if (is_string($data)) {
+            $data = json_decode($data, true);
+        }
+
+        return is_array($data) ? $data : [];
     }
 }

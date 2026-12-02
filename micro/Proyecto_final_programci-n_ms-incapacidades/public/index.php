@@ -9,6 +9,7 @@ require __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../app/global/database_config.php';
 
 $app = AppFactory::create();
+$app->addBodyParsingMiddleware();
 require_once __DIR__ . '/../app/Middlewares/cors.php';
 
 $app->get('/', function (Request $request, Response $response, $args) {
@@ -28,5 +29,9 @@ $app->get('/admin', function (Request $req, Response $res) {
     }
     return $handler->handle($req);
 });
+
+require_once __DIR__ . '/../app/Presentation/Routers/endpoints.php';
+$app->addRoutingMiddleware();
+$app->addErrorMiddleware(true, true, true);
 
 $app->run();

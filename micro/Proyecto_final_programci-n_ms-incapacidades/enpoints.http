@@ -1,1 +1,93 @@
+### Listar todas las incapacidades
+GET http://127.0.0.1:8000/incapacidades
 
+### Buscar una incapacidad por ID
+GET http://127.0.0.1:8000/incapacidades/1
+
+### Crear incapacidad - Enfermedad general
+POST http://127.0.0.1:8000/incapacidades
+Content-Type: application/json
+
+{
+    "empleado_id": 1,
+    "fecha_inicio": "2026-07-01",
+    "fecha_fin": "2026-07-05",
+    "tipo": "enfermedad_general",
+    "diagnostico_general": "Gripe severa y fiebre",
+    "entidad_medica": "Clinica Central",
+    "observaciones": "Reposo absoluto en casa",
+    "dias_incapacidad": 5,
+    "estado": "registrada"
+}
+
+### Crear incapacidad - Accidente laboral
+POST http://127.0.0.1:8000/incapacidades
+Content-Type: application/json
+
+{
+    "empleado_id": 2,
+    "fecha_inicio": "2026-07-10",
+    "fecha_fin": "2026-07-17",
+    "tipo": "accidente_laboral",
+    "diagnostico_general": "Esguince de tobillo izquierdo",
+    "entidad_medica": "Hospital Regional",
+    "observaciones": "Requiere vendaje y fisioterapia",
+    "dias_incapacidad": 8,
+    "estado": "en_revision"
+}
+
+### Crear incapacidad - Licencia médica
+POST http://127.0.0.1:8000/incapacidades
+Content-Type: application/json
+
+{
+    "empleado_id": 3,
+    "fecha_inicio": "2026-08-01",
+    "fecha_fin": "2026-08-15",
+    "tipo": "licencia_medica",
+    "diagnostico_general": "Recuperacion postoperatoria",
+    "entidad_medica": "Clinica San Rafael",
+    "observaciones": null,
+    "dias_incapacidad": 15,
+    "estado": "aprobada"
+}
+
+### Crear incapacidad - Incapacidad temporal
+POST http://127.0.0.1:8000/incapacidades
+Content-Type: application/json
+
+{
+    "empleado_id": 1,
+    "fecha_inicio": "2026-09-02",
+    "fecha_fin": "2026-09-04",
+    "tipo": "incapacidad_temporal",
+    "diagnostico_general": "Extraccion de cordales",
+    "entidad_medica": "Centro Odontologico Integral",
+    "observaciones": "Dieta blanda por tres dias",
+    "dias_incapacidad": 3
+}
+
+### Actualizar una incapacidad (PUT)
+PUT http://127.0.0.1:8000/incapacidades/1
+Content-Type: application/json
+
+{
+    "empleado_id": 1,
+    "fecha_inicio": "2026-06-01",
+    "fecha_fin": "2026-06-07",
+    "tipo": "enfermedad_general",
+    "diagnostico_general": "Infeccion respiratoria aguda",
+    "entidad_medica": "Clinica Central",
+    "observaciones": "Se extiende incapacidad por dos dias mas",
+    "dias_incapacidad": 7,
+    "estado": "aprobada"
+}
+
+### Eliminar una incapacidad (DELETE)
+DELETE http://127.0.0.1:8000/incapacidades/2
+
+### Reporte resumen
+GET http://127.0.0.1:8000/reportes/resumen
+
+### Reporte por fechas
+GET http://127.0.0.1:8000/reportes/fechas?fecha_inicio=2026-01-01&fecha_fin=2026-12-31

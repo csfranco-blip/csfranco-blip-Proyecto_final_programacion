@@ -1,9 +1,11 @@
-<?
+<?php
 
-namespace app\Models;
+namespace App\Models;
+
 use Illuminate\Database\Eloquent\Model;
 
-class Incapacidad extends Model {
+class Incapacidad extends Model
+{
     protected $table = 'incapacidades';
     protected $primaryKey = 'id';
     protected $fillable = [
@@ -17,6 +19,9 @@ class Incapacidad extends Model {
         'dias_incapacidad',
         'estado'
     ];
+
+    public function empleado()
+    {
+        return $this->belongsTo(Empleado::class, 'empleado_id');
+    }
 }
-
-
