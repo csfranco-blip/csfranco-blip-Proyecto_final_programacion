@@ -99,7 +99,6 @@ const Session = (() => {
                     }
                 });
             } catch (error) {
-                // La sesión local ya se limpió; el servicio puede estar apagado.
             }
         }
 

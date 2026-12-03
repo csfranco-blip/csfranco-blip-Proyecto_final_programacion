@@ -2,8 +2,6 @@
 
 use Illuminate\Database\Capsule\Manager as Capsule;
 
-$envFile = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . '.env';
-
 if (is_file($envFile)) {
     foreach (parse_ini_file($envFile, false, INI_SCANNER_RAW) ?: [] as $key => $value) {
         if (getenv($key) === false) {
