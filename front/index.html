@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema web para la gestión de incapacidades médicas">
+    <title>Iniciar sesión | Incapacidades Médicas</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body class="login-page">
+    <main class="login-card">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">+</span>
+            <div>
+                <strong>Incapacidades Médicas</strong>
+                <span>Corporate Solutions</span>
+            </div>
+        </div>
+
+        <h1>Bienvenido de nuevo</h1>
+        <p class="login-intro">
+            Ingresa con tu usuario o correo corporativo para administrar empleados,
+            incapacidades y seguimientos.
+        </p>
+
+        <form id="login-form" class="form-stack" novalidate>
+            <div class="form-group">
+                <label for="identificador">Usuario o correo</label>
+                <input id="identificador" name="identificador" type="text"
+                       placeholder="admin o admin@empresa.com" autocomplete="username" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="contrasena">Contraseña</label>
+                <input id="contrasena" name="contrasena" type="password"
+                       placeholder="Tu contraseña" autocomplete="current-password" required>
+            </div>
+
+            <p id="login-error" class="error-message" hidden></p>
+
+            <button id="login-submit" class="button button--primary button--block" type="submit">
+                Iniciar sesión
+            </button>
+        </form>
+
+        <div class="login-hint">
+            <strong>Usuarios de prueba</strong>
+            <div><span>Administrador</span><code>admin / admin123</code></div>
+            <div><span>Gestión Humana</span><code>gestionhumana / gh123</code></div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empleados | Incapacidades Médicas</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="topbar__brand">
+                <span class="brand-mark" aria-hidden="true">+</span>
+                <div>
+                    <strong>Incapacidades Médicas</strong>
+                    <span>Corporate Solutions</span>
+                </div>
+            </div>
+
+            <nav class="topbar__nav" aria-label="Navegación principal">
+                <a href="inicio.html" data-nav="inicio">Inicio</a>
+                <a href="empleados.html" data-nav="empleados">Empleados</a>
+                <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+                <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+            </nav>
+
+            <div class="topbar__user">
+                <span data-user-name>Usuario</span>
+                <button class="button button--ghost button--sm" type="button" data-logout>Salir</button>
+            </div>
+        </header>
+
+        <div class="app-layout">
+            <aside class="sidebar">
+                <p class="sidebar__title">Módulos</p>
+                <nav class="sidebar__nav">
+                    <a href="inicio.html" data-nav="inicio">Panel general</a>
+                    <a href="empleados.html" data-nav="empleados">Empleados</a>
+                    <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+                    <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+                </nav>
+
+                <div class="sidebar__footer">
+                    <p>Gestión académica</p>
+                    <span data-today></span>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <section class="page-heading">
+                    <div>
+                        <h1>Empleados</h1>
+                        <p>Administra la plantilla, los datos de contacto y el estado del personal.</p>
+                    </div>
+                    <div class="page-heading__actions">
+                        <a class="button button--primary" href="empleado_form.html">Nuevo empleado</a>
+                    </div>
+                </section>
+
+                <p id="page-message" class="error-message" hidden></p>
+
+                <form class="filters" id="filtros-empleados">
+                    <div class="filters__grid">
+                        <div class="form-group">
+                            <label for="filtro-documento">Documento</label>
+                            <input id="filtro-documento" name="documento" type="search"
+                                   placeholder="Buscar por documento">
+                        </div>
+                        <div class="form-group">
+                            <label for="filtro-area">Área</label>
+                            <select id="filtro-area" name="area">
+                                <option value="">Todas las áreas</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filtro-estado">Estado</label>
+                            <select id="filtro-estado" name="estado">
+                                <option value="">Todos los estados</option>
+                                <option value="activo">Activo</option>
+                                <option value="inactivo">Inactivo</option>
+                            </select>
+                        </div>
+                        <div class="filters__actions">
+                            <button class="button button--primary" type="submit">Buscar</button>
+                            <button class="button button--ghost" id="limpiar-filtros" type="button">Limpiar</button>
+                        </div>
+                    </div>
+                </form>
+
+                <section class="panel">
+                    <div class="panel__head">
+                        <div>
+                            <h2>Empleados registrados</h2>
+                            <p>Documento y correo no pueden repetirse.</p>
+                        </div>
+                        <span class="muted" id="empleados-count">Cargando...</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Empleado</th>
+                                    <th>Documento</th>
+                                    <th>Contacto</th>
+                                    <th>Cargo / Área</th>
+                                    <th>Ingreso</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="empleados-tbody">
+                                <tr><td colspan="7"><div class="skeleton skeleton--tall"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="toast-root" class="toast-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/empleados.js"></script>
+</body>
+</html>

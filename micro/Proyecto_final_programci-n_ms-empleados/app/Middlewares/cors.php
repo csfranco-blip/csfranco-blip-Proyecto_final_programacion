@@ -17,7 +17,7 @@ $app->add(function (\Psr\Http\Message\ServerRequestInterface $request, $handler)
         $response = $response
             ->withHeader('Access-Control-Allow-Origin', $allowAnyOrigin ? '*' : $origin)
             ->withHeader('Access-Control-Allow-Headers', 'X-Requested-With, Content-Type, Accept, Origin, Authorization')
-            ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+            ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
             ->withAddedHeader('Vary', 'Origin');
 
         if (!$allowAnyOrigin) {

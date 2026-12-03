@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar seguimiento | Incapacidades Médicas</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body class="form-page">
+    <header class="topbar">
+        <div class="topbar__brand">
+            <span class="brand-mark" aria-hidden="true">+</span>
+            <div>
+                <strong>Incapacidades Médicas</strong>
+                <span>Corporate Solutions</span>
+            </div>
+        </div>
+
+        <nav class="topbar__nav" aria-label="Navegación principal">
+            <a href="inicio.html" data-nav="inicio">Inicio</a>
+            <a href="empleados.html" data-nav="empleados">Empleados</a>
+            <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+            <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+        </nav>
+
+        <div class="topbar__user">
+            <span data-user-name>Usuario</span>
+            <button class="button button--ghost button--sm" type="button" data-logout>Salir</button>
+        </div>
+    </header>
+
+    <main class="form-card">
+        <div class="form-card__head">
+            <div>
+                <h1>Registrar seguimiento</h1>
+                <p>Documenta la gestión realizada y actualiza el estado del caso en una sola operación.</p>
+            </div>
+            <a class="button button--ghost" href="seguimiento.html">Volver</a>
+        </div>
+
+        <form id="seguimiento-form" novalidate>
+            <p id="form-error" class="error-message" hidden></p>
+
+            <div class="form-grid">
+                <div class="form-group form-group--full">
+                    <label for="incapacidad_id">Incapacidad asociada *</label>
+                    <select id="incapacidad_id" name="incapacidad_id" required>
+                        <option value="">Selecciona una incapacidad</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fecha">Fecha del seguimiento *</label>
+                    <input id="fecha" name="fecha" type="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="estado">Nuevo estado *</label>
+                    <select id="estado" name="estado" required>
+                        <option value="en_revision">En revisión</option>
+                    </select>
+                </div>
+
+                <div class="form-group form-group--full">
+                    <label for="usuario_responsable">Usuario responsable *</label>
+                    <input id="usuario_responsable" name="usuario_responsable" type="text" maxlength="100" required
+                           placeholder="Usuario que realiza la gestión">
+                </div>
+
+                <div class="form-group form-group--full">
+                    <label for="comentario">Comentario *</label>
+                    <textarea id="comentario" name="comentario" maxlength="2000" required
+                              placeholder="Describe la validación, observación o decisión administrativa"></textarea>
+                </div>
+            </div>
+
+            <p class="form-hint">Al guardar, el estado de la incapacidad se actualizará automáticamente y el movimiento quedará en el historial.</p>
+
+            <div class="form-actions">
+                <a class="button button--ghost" href="seguimiento.html">Cancelar</a>
+                <button id="btn-guardar" class="button button--primary" type="submit">Guardar seguimiento</button>
+            </div>
+        </form>
+    </main>
+
+    <div id="toast-root" class="toast-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/seguimiento_form.js"></script>
+</body>
+</html>

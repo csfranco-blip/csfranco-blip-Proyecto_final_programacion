@@ -2,22 +2,37 @@
 
 namespace App\Controllers;
 
+use App\Models\Incapacidad;
 use App\Models\Seguimiento;
+use App\Models\UsuarioSeguimiento;
+use DateTimeImmutable;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Capsule\Manager as Capsule;
 
 class SeguimientoController
 {
+    private const ESTADOS = ['registrada', 'en_revision', 'aprobada', 'rechazada', 'finalizada'];
+
+    private const TRANSICIONES = [
+        'registrada' => ['en_revision', 'aprobada', 'rechazada'],
+        'en_revision' => ['aprobada', 'rechazada'],
+        'aprobada' => ['finalizada'],
+        'rechazada' => ['finalizada'],
+        'finalizada' => [],
+    ];
+
     function obtenerPorIncapacidad(int $incapacidad_id): Collection
     {
         return Seguimiento::where("incapacidad_id", $incapacidad_id)
             ->orderBy("fecha", "asc")
+            ->orderBy("id", "asc")
             ->get();
     }
 
     function obtenerPorEmpleado(int $empleado_id): Collection
     {
-        $incapacidadesIds = $this->obtenerIdsIncapacidadesPorEmpleado($empleado_id);
+        $incapacidadesIds = Incapacidad::where("empleado_id", $empleado_id)->pluck("id")->all();
 
         if (empty($incapacidadesIds)) {
             return new Collection();
@@ -25,71 +40,112 @@ class SeguimientoController
 
         return Seguimiento::whereIn("incapacidad_id", $incapacidadesIds)
             ->orderBy("fecha", "desc")
+            ->orderBy("id", "desc")
             ->get();
     }
 
     function registrarEvento(array $data): Seguimiento
     {
-        $this->validarIncapacidadExiste((int) $data["incapacidad_id"]);
+        $datos = $this->validarDatos($data);
 
-        $seguimiento = new Seguimiento();
-        $seguimiento->incapacidad_id = $data["incapacidad_id"];
-        $seguimiento->fecha = $data["fecha"] ?? date("Y-m-d H:i:s");
-        $seguimiento->comentario = $data["comentario"];
-        $seguimiento->estado = $data["estado"];
-        $seguimiento->usuario_responsable = $data["usuario_responsable"];
-        $seguimiento->save();
+        $seguimiento = Capsule::connection()->transaction(function () use ($datos) {
+            $seguimiento = new Seguimiento();
+            $seguimiento->incapacidad_id = $datos["incapacidad_id"];
+            $seguimiento->fecha = $datos["fecha"];
+            $seguimiento->comentario = $datos["comentario"];
+            $seguimiento->estado = $datos["estado"];
+            $seguimiento->usuario_responsable = $datos["usuario_responsable"];
+            $seguimiento->save();
+
+            // El estado de la incapacidad se mantiene sincronizado con el seguimiento.
+            $incapacidad = Incapacidad::find($datos["incapacidad_id"]);
+            $this->validarTransicion((string) $incapacidad->estado, (string) $datos["estado"]);
+            $incapacidad->estado = $datos["estado"];
+            $incapacidad->save();
+
+            return $seguimiento;
+        });
 
         return $seguimiento;
     }
 
     function listarActividadReciente(int $limite = 15): Collection
     {
+        $limite = max(1, min($limite, 100));
+
         return Seguimiento::orderBy("fecha", "desc")
+            ->orderBy("id", "desc")
             ->limit($limite)
             ->get();
     }
 
-    private function validarIncapacidadExiste(int $incapacidad_id): void
+    private function validarTransicion(string $estadoActual, string $estadoNuevo): void
     {
-        $baseUrl = $_ENV["MS_INCAPACIDADES_URL"] ?? "http://ms-incapacidades";
-        $url = rtrim($baseUrl, "/") . "/api/incapacidades/" . $incapacidad_id;
+        if ($estadoActual === $estadoNuevo) {
+            return;
+        }
 
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-        curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        $permitidos = self::TRANSICIONES[$estadoActual] ?? [];
 
-        if ($httpCode !== 200) {
-            throw new Exception("La incapacidad con ID {$incapacidad_id} no existe en ms-incapacidades", 404);
+        if (!in_array($estadoNuevo, $permitidos, true)) {
+            throw new Exception(
+                "Transición de estado no permitida: {$estadoActual} -> {$estadoNuevo}",
+                409
+            );
         }
     }
 
-    private function obtenerIdsIncapacidadesPorEmpleado(int $empleado_id): array
+    private function validarDatos(array $data): array
     {
-        $baseUrl = $_ENV["MS_INCAPACIDADES_URL"] ?? "http://ms-incapacidades";
-        $url = rtrim($baseUrl, "/") . "/api/incapacidades/empleado/" . $empleado_id;
+        $requeridos = ["incapacidad_id", "comentario", "estado", "usuario_responsable"];
 
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($httpCode !== 200 || !$response) {
-            return [];
+        foreach ($requeridos as $campo) {
+            if (!isset($data[$campo]) || trim((string) $data[$campo]) === "") {
+                throw new Exception("El campo '{$campo}' es obligatorio", 400);
+            }
         }
 
-        $incapacidades = json_decode($response, true);
+        $incapacidadId = (int) $data["incapacidad_id"];
 
-        if (!is_array($incapacidades)) {
-            return [];
+        if ($incapacidadId <= 0 || !Incapacidad::whereKey($incapacidadId)->exists()) {
+            throw new Exception("La incapacidad con ID {$incapacidadId} no existe", 404);
         }
 
-        $lista = $incapacidades["data"] ?? $incapacidades;
-        return array_column($lista, "id");
+        $estado = (string) $data["estado"];
+
+        if (!in_array($estado, self::ESTADOS, true)) {
+            throw new Exception("Estado de seguimiento no válido", 400);
+        }
+
+        $fecha = isset($data["fecha"]) && trim((string) $data["fecha"]) !== ""
+            ? trim((string) $data["fecha"])
+            : date("Y-m-d");
+
+        $fechaObjeto = DateTimeImmutable::createFromFormat("!Y-m-d", $fecha);
+
+        if (!$fechaObjeto || $fechaObjeto->format("Y-m-d") !== $fecha) {
+            throw new Exception("La fecha del seguimiento no es válida. Use el formato AAAA-MM-DD", 400);
+        }
+
+        $usuarioResponsable = trim((string) $data["usuario_responsable"]);
+        $usuarioExiste = UsuarioSeguimiento::where("estado", "activo")
+            ->where(function ($query) use ($usuarioResponsable) {
+                $query->where("usuario", $usuarioResponsable)
+                    ->orWhere("correo", $usuarioResponsable)
+                    ->orWhere("nombre", $usuarioResponsable);
+            })
+            ->exists();
+
+        if (!$usuarioExiste) {
+            throw new Exception("El usuario responsable no existe o está inactivo", 404);
+        }
+
+        return [
+            "incapacidad_id" => $incapacidadId,
+            "fecha" => $fecha,
+            "comentario" => trim((string) $data["comentario"]),
+            "estado" => $estado,
+            "usuario_responsable" => $usuarioResponsable,
+        ];
     }
 }

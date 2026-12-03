@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incapacidades | Incapacidades Médicas</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="topbar__brand">
+                <span class="brand-mark" aria-hidden="true">+</span>
+                <div>
+                    <strong>Incapacidades Médicas</strong>
+                    <span>Corporate Solutions</span>
+                </div>
+            </div>
+
+            <nav class="topbar__nav" aria-label="Navegación principal">
+                <a href="inicio.html" data-nav="inicio">Inicio</a>
+                <a href="empleados.html" data-nav="empleados">Empleados</a>
+                <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+                <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+            </nav>
+
+            <div class="topbar__user">
+                <span data-user-name>Usuario</span>
+                <button class="button button--ghost button--sm" type="button" data-logout>Salir</button>
+            </div>
+        </header>
+
+        <div class="app-layout">
+            <aside class="sidebar">
+                <p class="sidebar__title">Módulos</p>
+                <nav class="sidebar__nav">
+                    <a href="inicio.html" data-nav="inicio">Panel general</a>
+                    <a href="empleados.html" data-nav="empleados">Empleados</a>
+                    <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+                    <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+                </nav>
+
+                <div class="sidebar__footer">
+                    <p>Gestión académica</p>
+                    <span data-today></span>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <section class="page-heading">
+                    <div>
+                        <h1>Incapacidades</h1>
+                        <p>Registra, consulta y controla los casos médicos de la plantilla.</p>
+                    </div>
+                    <div class="page-heading__actions">
+                        <a class="button button--primary" href="incapacidad_form.html">Nueva incapacidad</a>
+                    </div>
+                </section>
+
+                <p id="page-message" class="error-message" hidden></p>
+
+                <form class="filters" id="filtros-incapacidades">
+                    <div class="filters__grid filters__grid--four">
+                        <div class="form-group">
+                            <label for="filtro-empleado">Empleado</label>
+                            <select id="filtro-empleado" name="empleado_id">
+                                <option value="">Todos los empleados</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filtro-estado">Estado</label>
+                            <select id="filtro-estado" name="estado">
+                                <option value="">Todos los estados</option>
+                                <option value="registrada">Registrada</option>
+                                <option value="en_revision">En revisión</option>
+                                <option value="aprobada">Aprobada</option>
+                                <option value="rechazada">Rechazada</option>
+                                <option value="finalizada">Finalizada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filtro-tipo">Tipo</label>
+                            <select id="filtro-tipo" name="tipo">
+                                <option value="">Todos los tipos</option>
+                                <option value="enfermedad_general">Enfermedad general</option>
+                                <option value="accidente_laboral">Accidente laboral</option>
+                                <option value="licencia_medica">Licencia médica</option>
+                                <option value="incapacidad_temporal">Incapacidad temporal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filtro-fecha">Fecha del caso</label>
+                            <input id="filtro-fecha" name="fecha" type="date">
+                        </div>
+                        <div class="filters__actions">
+                            <button class="button button--primary" type="submit">Buscar</button>
+                            <button class="button button--ghost" id="limpiar-filtros" type="button">Limpiar</button>
+                        </div>
+                    </div>
+                </form>
+
+                <section class="panel">
+                    <div class="panel__head">
+                        <div>
+                            <h2>Casos registrados</h2>
+                            <p>Los días se calculan de forma inclusiva entre las fechas.</p>
+                        </div>
+                        <span class="muted" id="incapacidades-count">Cargando...</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Empleado</th>
+                                    <th>Periodo</th>
+                                    <th>Días</th>
+                                    <th>Tipo</th>
+                                    <th>Diagnóstico / Entidad</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incapacidades-tbody">
+                                <tr><td colspan="7"><div class="skeleton skeleton--tall"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="toast-root" class="toast-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/incapacidades.js"></script>
+</body>
+</html>

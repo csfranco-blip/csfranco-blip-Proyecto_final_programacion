@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\Incapacidad;
 use App\Models\Seguimiento;
 use DateTime;
 use Exception;
@@ -57,6 +58,10 @@ class ControlTiempoController
             ];
         }
 
+        usort($resultados, function ($a, $b) {
+            return $a["dias_para_reintegro"] <=> $b["dias_para_reintegro"];
+        });
+
         return $resultados;
     }
 
@@ -87,26 +92,13 @@ class ControlTiempoController
 
     private function obtenerIncapacidadesActivas(): array
     {
-        $baseUrl = $_ENV["MS_INCAPACIDADES_URL"] ?? "http://ms-incapacidades";
-        $url = rtrim($baseUrl, "/") . "/api/incapacidades?estado=aprobada";
-
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($httpCode !== 200 || !$response) {
-            throw new Exception("No se pudieron consultar las incapacidades activas en ms-incapacidades", 502);
+        try {
+            return Incapacidad::where("estado", "aprobada")
+                ->orderBy("fecha_fin")
+                ->get()
+                ->toArray();
+        } catch (Exception $e) {
+            throw new Exception("No se pudieron consultar las incapacidades aprobadas", 500);
         }
-
-        $data = json_decode($response, true);
-
-        if (!is_array($data)) {
-            return [];
-        }
-
-        return $data["data"] ?? $data;
     }
 }

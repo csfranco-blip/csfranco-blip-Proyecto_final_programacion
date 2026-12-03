@@ -7,15 +7,25 @@ use Illuminate\Database\Eloquent\Model;
 class UsuarioAuth extends Model
 {
     protected $table = 'usuarios';
-    public $timestamps = false;
+
+    public $timestamps = true;
+
     protected $fillable = [
         'nombre',
         'correo',
+        'usuario',
         'contrasena',
         'rol',
-        'token'
+        'token',
+        'sesion_activa',
+        'estado',
     ];
+
     protected $hidden = [
-        'contrasena'
+        'contrasena',
+    ];
+
+    protected $casts = [
+        'sesion_activa' => 'boolean',
     ];
 }

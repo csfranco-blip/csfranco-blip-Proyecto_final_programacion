@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel general | Incapacidades Médicas</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="topbar__brand">
+                <span class="brand-mark" aria-hidden="true">+</span>
+                <div>
+                    <strong>Incapacidades Médicas</strong>
+                    <span>Corporate Solutions</span>
+                </div>
+            </div>
+
+            <nav class="topbar__nav" aria-label="Navegación principal">
+                <a href="inicio.html" data-nav="inicio">Inicio</a>
+                <a href="empleados.html" data-nav="empleados">Empleados</a>
+                <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+                <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+            </nav>
+
+            <div class="topbar__user">
+                <span data-user-name>Usuario</span>
+                <button class="button button--ghost button--sm" type="button" data-logout>Salir</button>
+            </div>
+        </header>
+
+        <div class="app-layout">
+            <aside class="sidebar">
+                <p class="sidebar__title">Módulos</p>
+                <nav class="sidebar__nav">
+                    <a href="inicio.html" data-nav="inicio">Panel general</a>
+                    <a href="empleados.html" data-nav="empleados">Empleados</a>
+                    <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+                    <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+                </nav>
+
+                <div class="sidebar__footer">
+                    <p>Gestión académica</p>
+                    <span data-today></span>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <section class="page-heading">
+                    <div>
+                        <h1>Panel general</h1>
+                        <p>Resumen operativo de la plantilla y de los casos médicos registrados.</p>
+                    </div>
+                    <div class="page-heading__actions">
+                        <a class="button button--primary" href="incapacidad_form.html">Nueva incapacidad</a>
+                        <a class="button" href="empleado_form.html">Nuevo empleado</a>
+                    </div>
+                </section>
+
+                <section class="stats-grid" id="stats">
+                    <article class="stat-card"><span class="skeleton"></span></article>
+                    <article class="stat-card"><span class="skeleton"></span></article>
+                    <article class="stat-card"><span class="skeleton"></span></article>
+                    <article class="stat-card"><span class="skeleton"></span></article>
+                </section>
+
+                <div class="dashboard-grid">
+                    <section class="panel">
+                        <div class="panel__head">
+                            <div>
+                                <h2>Actividad reciente</h2>
+                                <p>Últimos movimientos registrados por el área administrativa.</p>
+                            </div>
+                            <a class="button button--ghost button--sm" href="seguimiento.html">Ver historial</a>
+                        </div>
+                        <div class="panel__body" id="recent-activity">
+                            <div class="skeleton skeleton--tall"></div>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel__head">
+                            <div>
+                                <h2>Control de tiempos</h2>
+                                <p>Incapacidades aprobadas y próximas a reintegro.</p>
+                            </div>
+                            <a class="button button--ghost button--sm" href="seguimiento.html">Abrir control</a>
+                        </div>
+                        <div class="panel__body" id="control-tiempos">
+                            <div class="skeleton skeleton--tall"></div>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="panel">
+                    <div class="panel__head">
+                        <div>
+                            <h2>Acciones rápidas</h2>
+                            <p>Accesos directos a las tareas frecuentes del sistema.</p>
+                        </div>
+                    </div>
+                    <div class="panel__body">
+                        <div class="quick-actions">
+                            <a class="quick-action" href="empleados.html">
+                                <strong>Consultar empleados</strong>
+                                <span>Buscar por documento, área o estado.</span>
+                            </a>
+                            <a class="quick-action" href="incapacidades.html">
+                                <strong>Revisar incapacidades</strong>
+                                <span>Filtrar casos por empleado, tipo y estado.</span>
+                            </a>
+                            <a class="quick-action" href="seguimiento_form.html">
+                                <strong>Registrar seguimiento</strong>
+                                <span>Documentar una gestión y actualizar el estado.</span>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="toast-root" class="toast-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/inicio.js"></script>
+</body>
+</html>

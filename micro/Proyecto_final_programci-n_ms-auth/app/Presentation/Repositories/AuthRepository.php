@@ -16,22 +16,46 @@ class AuthRepository
         return (is_int($code) && $code >= 100 && $code <= 599) ? $code : $default;
     }
 
+    private function bodyData(Request $request): array
+    {
+        $data = $request->getParsedBody();
+
+        if (is_string($data)) {
+            $data = json_decode($data, true);
+        }
+
+        if (!is_array($data)) {
+            $data = json_decode((string) $request->getBody(), true);
+        }
+
+        return is_array($data) ? $data : [];
+    }
+
+    private function tokenFromRequest(Request $request): string
+    {
+        $authHeader = trim($request->getHeaderLine("Authorization"));
+
+        if ($authHeader !== '') {
+            return trim(preg_replace('/^Bearer\s+/i', '', $authHeader));
+        }
+
+        $data = $this->bodyData($request);
+        return trim((string) ($data['token'] ?? ''));
+    }
+
     public function login(Request $request, Response $response, $args): Response
     {
         try {
-            $body = $request->getBody()->getContents();
-            $data = json_decode($body, true) ?? [];
+            $data = $this->bodyData($request);
 
-            $correo = $data['correo'] ?? '';
+            $identificador = $data['usuario'] ?? $data['correo'] ?? $data['identificador'] ?? '';
             $password = $data['contrasena'] ?? $data['password'] ?? '';
 
             $controller = new AuthController();
-            $row = $controller->login($correo, $password);
+            $row = $controller->login((string) $identificador, (string) $password);
 
             $response->getBody()->write(json_encode($row));
             return $response->withHeader("Content-Type", "application/json");
-        } catch (ModelNotFoundException $ex) {
-            return $response->withStatus(401);
         } catch (Exception $ex) {
             $response->getBody()->write(json_encode(["error" => $ex->getMessage()]));
             return $response
@@ -43,11 +67,8 @@ class AuthRepository
     public function logout(Request $request, Response $response, $args): Response
     {
         try {
-            $authHeader = $request->getHeaderLine("Authorization");
-            $token = str_replace("Bearer ", "", $authHeader);
-
             $controller = new AuthController();
-            $controller->logout($token);
+            $controller->logout($this->tokenFromRequest($request));
 
             $response->getBody()->write(json_encode(["mensaje" => "Sesión cerrada correctamente"]));
             return $response->withHeader("Content-Type", "application/json");
@@ -62,11 +83,8 @@ class AuthRepository
     public function validate(Request $request, Response $response, $args): Response
     {
         try {
-            $authHeader = $request->getHeaderLine("Authorization");
-            $token = str_replace("Bearer ", "", $authHeader);
-
             $controller = new AuthController();
-            $row = $controller->validarToken($token);
+            $row = $controller->validarToken($this->tokenFromRequest($request));
 
             $response->getBody()->write(json_encode($row));
             return $response->withHeader("Content-Type", "application/json");
@@ -81,16 +99,18 @@ class AuthRepository
     public function register(Request $request, Response $response, $args): Response
     {
         try {
-            $body = $request->getBody()->getContents();
-            $data = json_decode($body, true) ?? [];
-
             $controller = new AuthController();
-            $row = $controller->register($data);
+            $row = $controller->register($this->bodyData($request));
 
             $response->getBody()->write($row->toJson());
             return $response
                 ->withHeader("Content-Type", "application/json")
                 ->withStatus(201);
+        } catch (ModelNotFoundException $ex) {
+            $response->getBody()->write(json_encode(["error" => "Usuario no encontrado"]));
+            return $response
+                ->withHeader("Content-Type", "application/json")
+                ->withStatus(404);
         } catch (Exception $ex) {
             $response->getBody()->write(json_encode(["error" => $ex->getMessage()]));
             return $response

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de empleado | Incapacidades Médicas</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body class="form-page">
+    <header class="topbar">
+        <div class="topbar__brand">
+            <span class="brand-mark" aria-hidden="true">+</span>
+            <div>
+                <strong>Incapacidades Médicas</strong>
+                <span>Corporate Solutions</span>
+            </div>
+        </div>
+
+        <nav class="topbar__nav" aria-label="Navegación principal">
+            <a href="inicio.html" data-nav="inicio">Inicio</a>
+            <a href="empleados.html" data-nav="empleados">Empleados</a>
+            <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+            <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+        </nav>
+
+        <div class="topbar__user">
+            <span data-user-name>Usuario</span>
+            <button class="button button--ghost button--sm" type="button" data-logout>Salir</button>
+        </div>
+    </header>
+
+    <main class="form-card">
+        <div class="form-card__head">
+            <div>
+                <h1 id="form-title">Registrar nuevo empleado</h1>
+                <p id="form-subtitle">Completa los datos obligatorios para vincular al empleado a la plantilla.</p>
+            </div>
+            <a class="button button--ghost" href="empleados.html">Volver</a>
+        </div>
+
+        <form id="empleado-form" novalidate>
+            <p id="form-error" class="error-message" hidden></p>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nombres">Nombres *</label>
+                    <input id="nombres" name="nombres" type="text" maxlength="100" required placeholder="Ej. Carlos Andrés">
+                </div>
+                <div class="form-group">
+                    <label for="apellidos">Apellidos *</label>
+                    <input id="apellidos" name="apellidos" type="text" maxlength="100" required placeholder="Ej. Ramírez Gómez">
+                </div>
+                <div class="form-group">
+                    <label for="documento">Documento de identificación *</label>
+                    <input id="documento" name="documento" type="text" maxlength="30" required placeholder="Ej. 1000123456">
+                </div>
+                <div class="form-group">
+                    <label for="correo">Correo electrónico *</label>
+                    <input id="correo" name="correo" type="email" maxlength="150" required placeholder="empleado@empresa.com">
+                </div>
+                <div class="form-group">
+                    <label for="telefono">Teléfono *</label>
+                    <input id="telefono" name="telefono" type="tel" maxlength="30" required placeholder="Ej. 3001234567">
+                </div>
+                <div class="form-group">
+                    <label for="cargo">Cargo *</label>
+                    <input id="cargo" name="cargo" type="text" maxlength="100" required placeholder="Ej. Analista">
+                </div>
+                <div class="form-group">
+                    <label for="area">Área *</label>
+                    <input id="area" name="area" type="text" maxlength="100" required placeholder="Ej. Tecnología">
+                </div>
+                <div class="form-group">
+                    <label for="fecha_ingreso">Fecha de ingreso *</label>
+                    <input id="fecha_ingreso" name="fecha_ingreso" type="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="estado">Estado</label>
+                    <select id="estado" name="estado">
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="form-hint">Los campos marcados con * son obligatorios. El documento y el correo no pueden repetirse.</p>
+
+            <div class="form-actions">
+                <a class="button button--ghost" href="empleados.html">Cancelar</a>
+                <button id="btn-guardar" class="button button--primary" type="submit">Registrar empleado</button>
+            </div>
+        </form>
+    </main>
+
+    <div id="toast-root" class="toast-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/empleado_form.js"></script>
+</body>
+</html>

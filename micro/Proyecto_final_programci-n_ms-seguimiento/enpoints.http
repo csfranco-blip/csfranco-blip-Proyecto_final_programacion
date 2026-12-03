@@ -1,0 +1,27 @@
+@baseUrl = http://127.0.0.1:8000
+@incapacidadId = 1
+@empleadoId = 1
+
+### Listar actividad reciente de seguimiento
+GET {{baseUrl}}/seguimiento
+
+### Obtener seguimiento por incapacidad
+GET {{baseUrl}}/seguimiento/incapacidad/{{incapacidadId}}
+
+### Obtener seguimiento por empleado
+GET {{baseUrl}}/seguimiento/empleado/{{empleadoId}}
+
+### Control de tiempos y vencimientos
+GET {{baseUrl}}/seguimiento/control-tiempos
+
+### Registrar evento de seguimiento
+POST {{baseUrl}}/seguimiento
+Content-Type: application/json
+
+{
+  "incapacidad_id": 1,
+  "fecha": "2026-06-03",
+  "comentario": "Se valida soporte medico y se aprueba la incapacidad",
+  "estado": "aprobada",
+  "usuario_responsable": "gestionhumana"
+}

@@ -3,16 +3,20 @@
 namespace App\Controllers;
 
 use App\Models\Empleado;
+use DateTimeImmutable;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 
 class EmpleadoController
 {
-    function index(?string $estado = null, ?string $area = null): Collection
+    private const ESTADOS = ['activo', 'inactivo'];
+
+    function index(?string $estado = null, ?string $area = null, ?string $documento = null, ?string $buscar = null): Collection
     {
         $query = Empleado::query();
 
         if (!empty($estado)) {
+            $this->validarEstado($estado);
             $query->where('estado', $estado);
         }
 
@@ -20,7 +24,22 @@ class EmpleadoController
             $query->where('area', $area);
         }
 
-        return $query->get();
+        if (!empty($documento)) {
+            $query->where('documento', 'like', '%' . $documento . '%');
+        }
+
+        if (!empty($buscar)) {
+            $termino = '%' . $buscar . '%';
+            $query->where(function ($subquery) use ($termino) {
+                $subquery->where('nombres', 'like', $termino)
+                    ->orWhere('apellidos', 'like', $termino)
+                    ->orWhere('documento', 'like', $termino)
+                    ->orWhere('correo', 'like', $termino)
+                    ->orWhere('cargo', 'like', $termino);
+            });
+        }
+
+        return $query->orderBy('apellidos')->orderBy('nombres')->get();
     }
 
     function show(int $id): Empleado
@@ -35,12 +54,36 @@ class EmpleadoController
 
     function store(array $data): Empleado
     {
-        $existe = Empleado::where('documento', $data['documento'])
-            ->orWhere('correo', $data['correo'])
-            ->exists();
+        $requeridos = [
+            'nombres',
+            'apellidos',
+            'documento',
+            'correo',
+            'telefono',
+            'cargo',
+            'area',
+            'fecha_ingreso',
+        ];
 
-        if ($existe) {
-            throw new Exception("El número de documento o el correo ya se encuentran registrados.", 400);
+        foreach ($requeridos as $campo) {
+            if (!isset($data[$campo]) || trim((string) $data[$campo]) === '') {
+                throw new Exception("El campo '{$campo}' es obligatorio", 400);
+            }
+        }
+
+        $data = $this->normalizar($data);
+        $this->validarCorreo($data['correo']);
+        $this->validarFecha($data['fecha_ingreso']);
+
+        $estado = $data['estado'] ?? 'activo';
+        $this->validarEstado($estado);
+
+        if (Empleado::where('documento', $data['documento'])->exists()) {
+            throw new Exception("El número de documento ya se encuentra registrado", 409);
+        }
+
+        if (Empleado::where('correo', $data['correo'])->exists()) {
+            throw new Exception("El correo ya se encuentra registrado", 409);
         }
 
         $empleado = new Empleado();
@@ -52,56 +95,82 @@ class EmpleadoController
         $empleado->cargo = $data['cargo'];
         $empleado->area = $data['area'];
         $empleado->fecha_ingreso = $data['fecha_ingreso'];
-        $empleado->estado = $data['estado'] ?? 'activo';
+        $empleado->estado = $estado;
         $empleado->save();
 
         return $empleado;
     }
 
-      public function update(int $id, array $data): Empleado
+    public function update(int $id, array $data): Empleado
     {
         $empleado = Empleado::findOrFail($id);
+        $data = $this->normalizar($data);
 
-        if (isset($data['documento']) && $data['documento'] !== $empleado->documento) {
-            $docDuplicado = Empleado::where('documento', $data['documento'])
-                ->where('id', '!=', $id)
-                ->exists();
+        $requeridos = [
+            'nombres',
+            'apellidos',
+            'documento',
+            'correo',
+            'telefono',
+            'cargo',
+            'area',
+            'fecha_ingreso',
+        ];
 
-            if ($docDuplicado) {
-                throw new Exception("El documento ya está en uso por otro empleado.", 400);
+        foreach ($requeridos as $campo) {
+            if (array_key_exists($campo, $data) && $data[$campo] === '') {
+                throw new Exception("El campo '{$campo}' no puede estar vacío", 400);
             }
         }
 
-        if (isset($data['correo']) && $data['correo'] !== $empleado->correo) {
+        if (isset($data['correo']) && $data['correo'] !== '') {
+            $this->validarCorreo($data['correo']);
+
             $correoDuplicado = Empleado::where('correo', $data['correo'])
                 ->where('id', '!=', $id)
                 ->exists();
 
             if ($correoDuplicado) {
-                throw new Exception("El correo ya está en uso por otro empleado.", 400);
+                throw new Exception("El correo ya está en uso por otro empleado", 409);
             }
         }
 
-        $empleado->nombres       = $data['nombres'] ?? $empleado->nombres;
-        $empleado->apellidos     = $data['apellidos'] ?? $empleado->apellidos;
-        $empleado->documento     = $data['documento'] ?? $empleado->documento;
-        $empleado->correo        = $data['correo'] ?? $empleado->correo;
-        $empleado->telefono      = $data['telefono'] ?? $empleado->telefono;
-        $empleado->cargo         = $data['cargo'] ?? $empleado->cargo;
-        $empleado->area          = $data['area'] ?? $empleado->area;
-        $empleado->fecha_ingreso = $data['fecha_ingreso'] ?? $empleado->fecha_ingreso;
+        if (isset($data['documento']) && $data['documento'] !== '') {
+            $docDuplicado = Empleado::where('documento', $data['documento'])
+                ->where('id', '!=', $id)
+                ->exists();
+
+            if ($docDuplicado) {
+                throw new Exception("El documento ya está en uso por otro empleado", 409);
+            }
+        }
+
+        if (isset($data['fecha_ingreso']) && $data['fecha_ingreso'] !== '') {
+            $this->validarFecha($data['fecha_ingreso']);
+        }
+
+        if (isset($data['estado']) && $data['estado'] !== '') {
+            $this->validarEstado($data['estado']);
+            $empleado->estado = $data['estado'];
+        }
+
+        foreach (['nombres', 'apellidos', 'documento', 'correo', 'telefono', 'cargo', 'area', 'fecha_ingreso'] as $campo) {
+            if (isset($data[$campo]) && $data[$campo] !== '') {
+                $empleado->{$campo} = $data[$campo];
+            }
+        }
+
         $empleado->save();
 
         return $empleado;
     }
+
     function cambiarEstado(int $id, ?string $estado = null): Empleado
     {
         $empleado = Empleado::findOrFail($id);
 
         if ($estado !== null) {
-            if (!in_array($estado, ['activo', 'inactivo'])) {
-                throw new Exception("Estado no válido. Use 'activo' o 'inactivo'.", 400);
-            }
+            $this->validarEstado($estado);
             $empleado->estado = $estado;
         } else {
             $empleado->estado = ($empleado->estado === 'activo') ? 'inactivo' : 'activo';
@@ -109,5 +178,39 @@ class EmpleadoController
 
         $empleado->save();
         return $empleado;
+    }
+
+    private function normalizar(array $data): array
+    {
+        foreach ($data as $campo => $valor) {
+            if (is_string($valor)) {
+                $data[$campo] = trim($valor);
+            }
+        }
+
+        return $data;
+    }
+
+    private function validarEstado(string $estado): void
+    {
+        if (!in_array($estado, self::ESTADOS, true)) {
+            throw new Exception("Estado no válido. Use 'activo' o 'inactivo'", 400);
+        }
+    }
+
+    private function validarCorreo(string $correo): void
+    {
+        if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            throw new Exception("El correo no tiene un formato válido", 400);
+        }
+    }
+
+    private function validarFecha(string $fecha): void
+    {
+        $objeto = DateTimeImmutable::createFromFormat('!Y-m-d', $fecha);
+
+        if (!$objeto || $objeto->format('Y-m-d') !== $fecha) {
+            throw new Exception("La fecha de ingreso no es válida. Use el formato AAAA-MM-DD", 400);
+        }
     }
 }

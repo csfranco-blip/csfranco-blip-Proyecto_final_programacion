@@ -9,14 +9,12 @@ class TokenController
 {
     public function get_tokens(): Collection
     {
-        // Devuelve los usuarios que tienen un token asignado
         return UsuarioAuth::whereNotNull('token')
             ->get(['id', 'nombre', 'correo', 'usuario', 'rol', 'token', 'sesion_activa']);
     }
 
     public function find_token(int $id): UsuarioAuth
     {
-        // Busca por ID del usuario
         return UsuarioAuth::findOrFail($id, ['id', 'nombre', 'correo', 'token', 'sesion_activa']);
     }
 

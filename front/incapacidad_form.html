@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de incapacidad | Incapacidades Médicas</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body class="form-page">
+    <header class="topbar">
+        <div class="topbar__brand">
+            <span class="brand-mark" aria-hidden="true">+</span>
+            <div>
+                <strong>Incapacidades Médicas</strong>
+                <span>Corporate Solutions</span>
+            </div>
+        </div>
+
+        <nav class="topbar__nav" aria-label="Navegación principal">
+            <a href="inicio.html" data-nav="inicio">Inicio</a>
+            <a href="empleados.html" data-nav="empleados">Empleados</a>
+            <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+            <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+        </nav>
+
+        <div class="topbar__user">
+            <span data-user-name>Usuario</span>
+            <button class="button button--ghost button--sm" type="button" data-logout>Salir</button>
+        </div>
+    </header>
+
+    <main class="form-card">
+        <div class="form-card__head">
+            <div>
+                <h1 id="form-title">Registrar nueva incapacidad</h1>
+                <p id="form-subtitle">Completa la información del caso. Los días se calculan automáticamente.</p>
+            </div>
+            <a class="button button--ghost" href="incapacidades.html">Volver</a>
+        </div>
+
+        <form id="incapacidad-form" novalidate>
+            <p id="form-error" class="error-message" hidden></p>
+
+            <div class="form-grid">
+                <div class="form-group form-group--full">
+                    <label for="empleado_id">Empleado *</label>
+                    <select id="empleado_id" name="empleado_id" required>
+                        <option value="">Selecciona un empleado</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fecha_inicio">Fecha de inicio *</label>
+                    <input id="fecha_inicio" name="fecha_inicio" type="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="fecha_fin">Fecha de fin *</label>
+                    <input id="fecha_fin" name="fecha_fin" type="date" required>
+                </div>
+
+                <div class="form-group form-group--full">
+                    <span class="days-preview__label">Días de incapacidad (cálculo automático)</span>
+                    <div class="days-preview">
+                        <span>Total calculado</span>
+                        <strong id="dias-preview">0 día(s)</strong>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipo">Tipo de incapacidad *</label>
+                    <select id="tipo" name="tipo" required>
+                        <option value="enfermedad_general">Enfermedad general</option>
+                        <option value="accidente_laboral">Accidente laboral</option>
+                        <option value="licencia_medica">Licencia médica</option>
+                        <option value="incapacidad_temporal">Incapacidad temporal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="estado">Estado</label>
+                    <select id="estado" name="estado">
+                        <option value="registrada">Registrada</option>
+                        <option value="en_revision">En revisión</option>
+                        <option value="aprobada">Aprobada</option>
+                        <option value="rechazada">Rechazada</option>
+                    </select>
+                </div>
+
+                <div class="form-group form-group--full">
+                    <label for="diagnostico_general">Diagnóstico general *</label>
+                    <textarea id="diagnostico_general" name="diagnostico_general" maxlength="2000" required
+                              placeholder="Describe el diagnóstico o motivo médico"></textarea>
+                </div>
+
+                <div class="form-group form-group--full">
+                    <label for="entidad_medica">Entidad médica *</label>
+                    <input id="entidad_medica" name="entidad_medica" type="text" maxlength="150" required
+                           placeholder="Ej. Clínica Central">
+                </div>
+
+                <div class="form-group form-group--full">
+                    <label for="observaciones">Observaciones</label>
+                    <textarea id="observaciones" name="observaciones" maxlength="2000"
+                              placeholder="Información adicional del caso"></textarea>
+                </div>
+            </div>
+
+            <p class="form-hint">La fecha fin no puede ser anterior a la fecha inicio. No se permiten rangos superpuestos para el mismo empleado.</p>
+
+            <div class="form-actions">
+                <a class="button button--ghost" href="incapacidades.html">Cancelar</a>
+                <button id="btn-guardar" class="button button--primary" type="submit">Registrar incapacidad</button>
+            </div>
+        </form>
+    </main>
+
+    <div id="toast-root" class="toast-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/incapacidad_form.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento | Incapacidades Médicas</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="topbar__brand">
+                <span class="brand-mark" aria-hidden="true">+</span>
+                <div>
+                    <strong>Incapacidades Médicas</strong>
+                    <span>Corporate Solutions</span>
+                </div>
+            </div>
+
+            <nav class="topbar__nav" aria-label="Navegación principal">
+                <a href="inicio.html" data-nav="inicio">Inicio</a>
+                <a href="empleados.html" data-nav="empleados">Empleados</a>
+                <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+                <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+            </nav>
+
+            <div class="topbar__user">
+                <span data-user-name>Usuario</span>
+                <button class="button button--ghost button--sm" type="button" data-logout>Salir</button>
+            </div>
+        </header>
+
+        <div class="app-layout">
+            <aside class="sidebar">
+                <p class="sidebar__title">Módulos</p>
+                <nav class="sidebar__nav">
+                    <a href="inicio.html" data-nav="inicio">Panel general</a>
+                    <a href="empleados.html" data-nav="empleados">Empleados</a>
+                    <a href="incapacidades.html" data-nav="incapacidades">Incapacidades</a>
+                    <a href="seguimiento.html" data-nav="seguimiento">Seguimiento</a>
+                </nav>
+
+                <div class="sidebar__footer">
+                    <p>Gestión académica</p>
+                    <span data-today></span>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <section class="page-heading">
+                    <div>
+                        <h1>Seguimiento administrativo</h1>
+                        <p>Controla los tiempos, documenta observaciones y actualiza el estado de cada caso.</p>
+                    </div>
+                    <div class="page-heading__actions">
+                        <a class="button button--primary" href="seguimiento_form.html">Registrar seguimiento</a>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel__head">
+                        <div>
+                            <h2>Control de tiempos y vencimientos</h2>
+                            <p>Incapacidades aprobadas con seguimiento activo.</p>
+                        </div>
+                        <span class="muted" id="control-count">Cargando...</span>
+                    </div>
+                    <div class="panel__body" id="control-tiempos">
+                        <div class="skeleton skeleton--tall"></div>
+                    </div>
+                </section>
+
+                <div class="dashboard-grid">
+                    <section class="panel">
+                        <div class="panel__head">
+                            <div>
+                                <h2>Historial de seguimiento</h2>
+                                <p>Observaciones y cambios de estado registrados.</p>
+                            </div>
+                            <button class="button button--ghost button--sm" type="button" id="recargar-historial">Actualizar</button>
+                        </div>
+                        <div class="panel__body">
+                            <div class="form-group">
+                                <label for="filtro-incapacidad">Filtrar por incapacidad</label>
+                                <select id="filtro-incapacidad">
+                                    <option value="">Todos los seguimientos recientes</option>
+                                </select>
+                            </div>
+                            <div id="historial-root">
+                                <div class="skeleton skeleton--tall"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel__head">
+                            <div>
+                                <h2>Casos activos</h2>
+                                <p>Accesos rápidos para documentar una gestión.</p>
+                            </div>
+                        </div>
+                        <div class="panel__body" id="casos-activos">
+                            <div class="skeleton skeleton--tall"></div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="toast-root" class="toast-root"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/seguimiento.js"></script>
+</body>
+</html>

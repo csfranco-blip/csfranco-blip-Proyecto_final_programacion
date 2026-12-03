@@ -19,14 +19,20 @@ class EmpleadoRepository
 
     public function all(Request $request, Response $response): Response
     {
-        $params = $request->getQueryParams();
-        $estado = $params['estado'] ?? null;
-        $area   = $params['area'] ?? null;
+        try {
+            $params = $request->getQueryParams();
+            $estado = $params['estado'] ?? null;
+            $area = $params['area'] ?? null;
+            $documento = $params['documento'] ?? null;
+            $buscar = $params['buscar'] ?? null;
 
-        $empleados = $this->controller->index($estado, $area);
-        $response->getBody()->write($empleados->toJson());
+            $empleados = $this->controller->index($estado, $area, $documento, $buscar);
+            $response->getBody()->write($empleados->toJson());
 
-        return $response->withHeader('Content-Type', 'application/json');
+            return $response->withHeader('Content-Type', 'application/json');
+        } catch (Exception $e) {
+            return $this->error($response, $e);
+        }
     }
 
     public function show(Request $request, Response $response, array $args): Response
@@ -36,8 +42,9 @@ class EmpleadoRepository
             $response->getBody()->write($empleado->toJson());
             return $response->withHeader('Content-Type', 'application/json');
         } catch (ModelNotFoundException $e) {
-            $response->getBody()->write(json_encode(['error' => 'Empleado no encontrado']));
-            return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
+            return $this->notFound($response, 'Empleado no encontrado');
+        } catch (Exception $e) {
+            return $this->error($response, $e);
         }
     }
 
@@ -48,8 +55,9 @@ class EmpleadoRepository
             $response->getBody()->write($empleado->toJson());
             return $response->withHeader('Content-Type', 'application/json');
         } catch (ModelNotFoundException $e) {
-            $response->getBody()->write(json_encode(['error' => 'Empleado no encontrado']));
-            return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
+            return $this->notFound($response, 'Empleado no encontrado');
+        } catch (Exception $e) {
+            return $this->error($response, $e);
         }
     }
 
@@ -61,9 +69,7 @@ class EmpleadoRepository
             $response->getBody()->write($empleado->toJson());
             return $response->withStatus(201)->withHeader('Content-Type', 'application/json');
         } catch (Exception $e) {
-            $code = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 400;
-            $response->getBody()->write(json_encode(['error' => $e->getMessage()]));
-            return $response->withStatus($code)->withHeader('Content-Type', 'application/json');
+            return $this->error($response, $e);
         }
     }
 
@@ -75,12 +81,9 @@ class EmpleadoRepository
             $response->getBody()->write($empleado->toJson());
             return $response->withHeader('Content-Type', 'application/json');
         } catch (ModelNotFoundException $e) {
-            $response->getBody()->write(json_encode(['error' => 'Empleado no encontrado']));
-            return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
+            return $this->notFound($response, 'Empleado no encontrado');
         } catch (Exception $e) {
-            $code = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 400;
-            $response->getBody()->write(json_encode(['error' => $e->getMessage()]));
-            return $response->withStatus($code)->withHeader('Content-Type', 'application/json');
+            return $this->error($response, $e);
         }
     }
 
@@ -93,11 +96,22 @@ class EmpleadoRepository
             $response->getBody()->write($empleado->toJson());
             return $response->withHeader('Content-Type', 'application/json');
         } catch (ModelNotFoundException $e) {
-            $response->getBody()->write(json_encode(['error' => 'Empleado no encontrado']));
-            return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
+            return $this->notFound($response, 'Empleado no encontrado');
         } catch (Exception $e) {
-            $response->getBody()->write(json_encode(['error' => $e->getMessage()]));
-            return $response->withStatus(400)->withHeader('Content-Type', 'application/json');
+            return $this->error($response, $e);
         }
+    }
+
+    private function notFound(Response $response, string $message): Response
+    {
+        $response->getBody()->write(json_encode(['error' => $message]));
+        return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
+    }
+
+    private function error(Response $response, Exception $e): Response
+    {
+        $code = ($e->getCode() >= 400 && $e->getCode() < 600) ? (int) $e->getCode() : 400;
+        $response->getBody()->write(json_encode(['error' => $e->getMessage()]));
+        return $response->withStatus($code)->withHeader('Content-Type', 'application/json');
     }
 }

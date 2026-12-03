@@ -7,19 +7,34 @@ use Exception;
 
 class AuthController
 {
-    public function login(string $correo, string $password): array
+    public function login(string $identificador, string $password): array
     {
-        $user = UsuarioAuth::where("correo", $correo)
-            ->where("estado", "activo")
+        $identificador = trim($identificador);
+
+        if ($identificador === '' || $password === '') {
+            throw new Exception("Usuario/correo y contraseña son obligatorios", 400);
+        }
+
+        $user = UsuarioAuth::where("estado", "activo")
+            ->where(function ($query) use ($identificador) {
+                $query->where("correo", $identificador)
+                    ->orWhere("usuario", $identificador);
+            })
             ->first();
 
-        $passwordValida = $user && (
-            password_verify($password, $user->contrasena) || 
-            $password === $user->contrasena
-        );
-
-        if (!$passwordValida) {
+        if (!$user) {
             throw new Exception("Credenciales inválidas", 401);
+        }
+
+        $passwordValida = password_verify($password, $user->contrasena);
+        $passwordPlano = !$passwordValida && hash_equals((string) $user->contrasena, $password);
+
+        if (!$passwordValida && !$passwordPlano) {
+            throw new Exception("Credenciales inválidas", 401);
+        }
+
+        if ($passwordPlano) {
+            $user->contrasena = password_hash($password, PASSWORD_DEFAULT);
         }
 
         $tokenString = bin2hex(random_bytes(32));
@@ -41,6 +56,12 @@ class AuthController
 
     public function logout(string $tokenString): bool
     {
+        $tokenString = trim($tokenString);
+
+        if ($tokenString === '') {
+            throw new Exception("Token requerido", 400);
+        }
+
         $user = UsuarioAuth::where("token", $tokenString)->first();
 
         if (!$user) {
@@ -56,6 +77,12 @@ class AuthController
 
     public function validarToken(string $tokenString): array
     {
+        $tokenString = trim($tokenString);
+
+        if ($tokenString === '') {
+            throw new Exception("Token requerido", 401);
+        }
+
         $user = UsuarioAuth::where("token", $tokenString)
             ->where("sesion_activa", true)
             ->where("estado", "activo")
@@ -70,26 +97,46 @@ class AuthController
             "user_id" => $user->id,
             "nombre" => $user->nombre,
             "correo" => $user->correo,
+            "usuario" => $user->usuario,
             "rol" => $user->rol
         ];
     }
 
     public function register(array $data): UsuarioAuth
     {
-        if (empty($data['correo']) || empty($data['contrasena']) || empty($data['usuario'])) {
-            throw new Exception("Correo, usuario y contraseña requeridos", 400);
+        $requeridos = ['nombre', 'correo', 'usuario', 'contrasena'];
+
+        foreach ($requeridos as $campo) {
+            if (empty($data[$campo])) {
+                throw new Exception("El campo '{$campo}' es obligatorio", 400);
+            }
+        }
+
+        if (!filter_var($data['correo'], FILTER_VALIDATE_EMAIL)) {
+            throw new Exception("El correo no tiene un formato válido", 400);
         }
 
         if (UsuarioAuth::where("correo", $data['correo'])->exists()) {
             throw new Exception("El correo ya está registrado", 409);
         }
 
+        if (UsuarioAuth::where("usuario", $data['usuario'])->exists()) {
+            throw new Exception("El usuario ya está registrado", 409);
+        }
+
+        $rolesPermitidos = ['administrador', 'gestion_humana', 'empleado'];
+        $rol = $data['rol'] ?? 'empleado';
+
+        if (!in_array($rol, $rolesPermitidos, true)) {
+            throw new Exception("Rol no válido", 400);
+        }
+
         $user = new UsuarioAuth();
-        $user->nombre = $data['nombre'] ?? '';
-        $user->correo = $data['correo'];
-        $user->usuario = $data['usuario'];
+        $user->nombre = trim($data['nombre']);
+        $user->correo = trim($data['correo']);
+        $user->usuario = trim($data['usuario']);
         $user->contrasena = password_hash($data['contrasena'], PASSWORD_DEFAULT);
-        $user->rol = $data['rol'] ?? 'empleado';
+        $user->rol = $rol;
         $user->estado = 'activo';
         $user->sesion_activa = false;
         $user->save();
