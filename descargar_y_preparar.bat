@@ -38,7 +38,7 @@ for %%I in ("%PROJECT_DIR%") do set "PROJECT_DIR=%%~fI"
 echo.
 echo ===========================================================================
 echo  Sistema Web de Gestion de Incapacidades Medicas
-echo  Descarga y preparacion automatica
+echo  Descarga y preparacion automatica (Modo PHP 8.0)
 echo ===========================================================================
 echo  Proyecto: %PROJECT_DIR%
 echo.
@@ -95,7 +95,7 @@ if not exist "%PROJECT_DIR%\micro\Proyecto_final_programci-n_ms-auth\composer.js
 )
 
 rem ---------------------------------------------------------------------------
-rem  5) Crear .env y ejecutar composer install en cada microservicio
+rem  5) Crear .env y ejecutar composer update para PHP 8.0
 rem ---------------------------------------------------------------------------
 :prepare
 echo.
@@ -140,12 +140,14 @@ if errorlevel 1 (
 where php >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] PHP no esta instalado o no esta en el PATH.
-    echo         Instala PHP 8 o superior, o agrega php.exe de XAMPP al PATH.
+    echo         Instala PHP 8.0 o superior, o agrega php.exe de XAMPP al PATH.
     exit /b 1
 )
 
 set "PHP_MAJOR="
+set "PHP_FULL="
 for /f "tokens=1 delims=." %%V in ('php -r "echo PHP_VERSION;" 2^>nul') do set "PHP_MAJOR=%%V"
+for /f "delims=" %%V in ('php -r "echo PHP_VERSION;" 2^>nul') do set "PHP_FULL=%%V"
 
 if not defined PHP_MAJOR (
     echo [ERROR] No se pudo determinar la version de PHP.
@@ -153,7 +155,7 @@ if not defined PHP_MAJOR (
 )
 
 if %PHP_MAJOR% LSS 8 (
-    echo [ERROR] Se requiere PHP 8 o superior. Version detectada: %PHP_MAJOR%
+    echo [ERROR] Se requiere PHP 8.0 o superior. Version detectada: %PHP_FULL%
     exit /b 1
 )
 
@@ -164,7 +166,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [OK] Git, PHP %PHP_MAJOR% y Composer disponibles.
+echo [OK] Git, PHP %PHP_FULL% y Composer disponibles.
 exit /b 0
 
 :prepare_service
@@ -189,7 +191,7 @@ if not exist "%SERVICE_DIR%\.env" (
 )
 
 echo.
-echo === Composer install: %SERVICE_NAME% ===
+echo === Composer update (adaptando a PHP 8.0): %SERVICE_NAME% ===
 pushd "%SERVICE_DIR%"
 if errorlevel 1 (
     echo [ERROR] No se pudo acceder a:
@@ -197,14 +199,15 @@ if errorlevel 1 (
     exit /b 1
 )
 
-call composer install --no-interaction --prefer-dist
+if exist "composer.lock" del /f /q "composer.lock"
+call composer update --no-interaction --prefer-dist
 set "COMPOSER_EXIT=%ERRORLEVEL%"
 popd
 
 if not "%COMPOSER_EXIT%"=="0" (
     echo.
-    echo [ERROR] composer install fallo en %SERVICE_NAME% ^(codigo %COMPOSER_EXIT%^).
-    echo         Revisa tu conexion a Internet y la salida anterior.
+    echo [ERROR] composer update fallo en %SERVICE_NAME% ^(codigo %COMPOSER_EXIT%^).
+    echo         Revisa la salida anterior y la compatibilidad de las dependencias con PHP 8.0.
     exit /b 1
 )
 
