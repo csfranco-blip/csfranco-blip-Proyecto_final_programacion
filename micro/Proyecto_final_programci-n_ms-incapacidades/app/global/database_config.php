@@ -13,11 +13,27 @@ if (is_file($envFile)) {
 }
 
 $capsule = new Capsule();
+$databaseHost = getenv('DB_HOST') ?: '127.0.0.1';
+$databasePort = getenv('DB_PORT');
+
+if ($databasePort === false || $databasePort === '') {
+    $databasePort = 3306;
+
+    foreach ([3306, 3307] as $candidatePort) {
+        $socket = @fsockopen($databaseHost, $candidatePort, $errorCode, $errorMessage, 0.25);
+
+        if ($socket !== false) {
+            fclose($socket);
+            $databasePort = $candidatePort;
+            break;
+        }
+    }
+}
 
 $capsule->addConnection([
     'driver'    => 'mysql',
-    'host'      => getenv('DB_HOST') ?: '127.0.0.1',
-    'port'      => (int) (getenv('DB_PORT') ?: 3306),
+    'host'      => $databaseHost,
+    'port'      => (int) $databasePort,
     'database'  => getenv('DB_DATABASE') ?: 'ms_incapacidades',
     'username'  => getenv('DB_USERNAME') ?: 'root',
     'password'  => getenv('DB_PASSWORD') ?: '',
