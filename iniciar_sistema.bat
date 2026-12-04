@@ -13,6 +13,21 @@ if errorlevel 1 (
     exit /b 1
 )
 
+for /f "tokens=1 delims=." %%V in ('php -r "echo PHP_VERSION;" 2^>nul') do set "PHP_MAJOR=%%V"
+for /f "delims=" %%V in ('php -r "echo PHP_VERSION;" 2^>nul') do set "PHP_FULL=%%V"
+
+if not defined PHP_MAJOR (
+    echo [ERROR] No se pudo determinar la version de PHP.
+    pause
+    exit /b 1
+)
+
+if %PHP_MAJOR% LSS 8 (
+    echo [ERROR] Se requiere PHP 8.0 o superior. Version detectada: %PHP_FULL%
+    pause
+    exit /b 1
+)
+
 if not exist "%PROJECT_DIR%\front\index.html" (
     echo [ERROR] No se encontro el frontend en:
     echo         %PROJECT_DIR%\front

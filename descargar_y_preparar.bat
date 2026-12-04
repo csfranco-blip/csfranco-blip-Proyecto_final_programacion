@@ -42,7 +42,7 @@ for %%I in ("%PROJECT_DIR%") do set "PROJECT_DIR=%%~fI"
 echo.
 echo ===========================================================================
 echo  Sistema Web de Gestion de Incapacidades Medicas
-echo  Descarga y preparacion automatica (PHP 8.2 o superior)
+echo  Descarga y preparacion automatica (PHP 8.0 o superior)
 echo ===========================================================================
 echo  Proyecto: %PROJECT_DIR%
 echo.
@@ -151,7 +151,7 @@ if errorlevel 1 (
 where php >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] PHP no esta instalado o no esta en el PATH.
-    echo         Instala PHP 8.2 o superior, o agrega php.exe de XAMPP al PATH.
+    echo         Instala PHP 8.0 o superior, o agrega php.exe de XAMPP al PATH.
     exit /b 1
 )
 
@@ -165,16 +165,8 @@ if not defined PHP_MAJOR (
     exit /b 1
 )
 
-set "PHP_MINOR="
-for /f "tokens=2 delims=." %%V in ('php -r "echo PHP_VERSION;" 2^>nul') do set "PHP_MINOR=%%V"
-
 if %PHP_MAJOR% LSS 8 (
-    echo [ERROR] Se requiere PHP 8.2 o superior. Version detectada: %PHP_FULL%
-    exit /b 1
-)
-
-if %PHP_MAJOR% EQU 8 if %PHP_MINOR% LSS 2 (
-    echo [ERROR] Se requiere PHP 8.2 o superior. Version detectada: %PHP_FULL%
+    echo [ERROR] Se requiere PHP 8.0 o superior. Version detectada: %PHP_FULL%
     exit /b 1
 )
 
