@@ -11,7 +11,7 @@ class ReporteRepository
     public function resumen(Request $request, Response $response, $args): Response
     {
         $controller = new ReporteController();
-        $data = $controller->resumenGeneral();
+        $data = $controller->resumenGeneral($this->tokenFromRequest($request));
         $response->getBody()->write(json_encode($data));
         return $response->withHeader("Content-Type", "application/json");
     }
@@ -25,5 +25,16 @@ class ReporteRepository
         $data = $controller->reportePorFechas($inicio, $fin);
         $response->getBody()->write(json_encode($data));
         return $response->withHeader("Content-Type", "application/json");
+    }
+
+    private function tokenFromRequest(Request $request): string
+    {
+        $authHeader = trim($request->getHeaderLine('Authorization'));
+
+        if ($authHeader === '') {
+            return '';
+        }
+
+        return trim(preg_replace('/^Bearer\s+/i', '', $authHeader));
     }
 }

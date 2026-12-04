@@ -29,7 +29,10 @@ class SeguimientoRepository
     public function obtenerPorEmpleado(Request $request, Response $response, array $args): Response
     {
         try {
-            $data = $this->controller->obtenerPorEmpleado((int) $args['empleado_id']);
+            $data = $this->controller->obtenerPorEmpleado(
+                (int) $args['empleado_id'],
+                $this->tokenFromRequest($request)
+            );
             return $this->jsonResponse($response, $data, 200);
         } catch (Exception $e) {
             return $this->jsonResponse($response, ['error' => $e->getMessage()], 500);
@@ -58,12 +61,28 @@ class SeguimientoRepository
                 throw new Exception("Cuerpo de la petición inválido", 400);
             }
 
-            $seguimiento = $this->controller->registrarEvento($body);
+            $authUser = $request->getAttribute('auth_user');
+            $seguimiento = $this->controller->registrarEvento(
+                $body,
+                $this->tokenFromRequest($request),
+                is_array($authUser) ? $authUser : []
+            );
             return $this->jsonResponse($response, $seguimiento, 201);
         } catch (Exception $e) {
             $code = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
             return $this->jsonResponse($response, ['error' => $e->getMessage()], $code);
         }
+    }
+
+    private function tokenFromRequest(Request $request): string
+    {
+        $authHeader = trim($request->getHeaderLine('Authorization'));
+
+        if ($authHeader === '') {
+            return '';
+        }
+
+        return trim(preg_replace('/^Bearer\s+/i', '', $authHeader));
     }
 
     private function jsonResponse(Response $response, mixed $data, int $status): Response

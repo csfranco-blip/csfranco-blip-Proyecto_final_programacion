@@ -102,6 +102,36 @@ class AuthController
         ];
     }
 
+    public function buscarUsuarioActivo(string $identificador): array
+    {
+        $identificador = trim($identificador);
+
+        if ($identificador === '') {
+            throw new Exception("Identificador de usuario requerido", 400);
+        }
+
+        $user = UsuarioAuth::where("estado", "activo")
+            ->where(function ($query) use ($identificador) {
+                $query->where("usuario", $identificador)
+                    ->orWhere("correo", $identificador)
+                    ->orWhere("nombre", $identificador);
+            })
+            ->first();
+
+        if (!$user) {
+            throw new Exception("El usuario no existe o está inactivo", 404);
+        }
+
+        return [
+            "id" => $user->id,
+            "nombre" => $user->nombre,
+            "correo" => $user->correo,
+            "usuario" => $user->usuario,
+            "rol" => $user->rol,
+            "estado" => $user->estado,
+        ];
+    }
+
     public function register(array $data): UsuarioAuth
     {
         $requeridos = ['nombre', 'correo', 'usuario', 'contrasena'];

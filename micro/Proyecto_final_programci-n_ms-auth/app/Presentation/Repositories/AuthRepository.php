@@ -96,6 +96,25 @@ class AuthRepository
         }
     }
 
+    public function buscarUsuario(Request $request, Response $response, $args): Response
+    {
+        try {
+            $params = $request->getQueryParams();
+            $identificador = (string) ($params['identificador'] ?? $params['usuario'] ?? '');
+
+            $controller = new AuthController();
+            $row = $controller->buscarUsuarioActivo($identificador);
+
+            $response->getBody()->write(json_encode($row));
+            return $response->withHeader("Content-Type", "application/json");
+        } catch (Exception $ex) {
+            $response->getBody()->write(json_encode(["error" => $ex->getMessage()]));
+            return $response
+                ->withHeader("Content-Type", "application/json")
+                ->withStatus($this->getHttpStatus($ex, 400));
+        }
+    }
+
     public function register(Request $request, Response $response, $args): Response
     {
         try {

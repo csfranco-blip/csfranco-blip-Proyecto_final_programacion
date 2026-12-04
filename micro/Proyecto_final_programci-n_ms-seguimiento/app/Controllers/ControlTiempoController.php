@@ -2,8 +2,8 @@
 
 namespace App\Controllers;
 
-use App\Models\Incapacidad;
 use App\Models\Seguimiento;
+use App\Support\HttpClient;
 use DateTime;
 use Exception;
 
@@ -12,9 +12,9 @@ class ControlTiempoController
     private const LIMITE_EPS_DIAS = 180;
     private const LIMITE_MAXIMO_LEGAL_DIAS = 540;
 
-    function calcularVencimientos(): array
+    function calcularVencimientos(string $token): array
     {
-        $incapacidadesActivas = $this->obtenerIncapacidadesActivas();
+        $incapacidadesActivas = $this->obtenerIncapacidadesActivas($token);
         $hoy = new DateTime("today");
         $resultados = [];
 
@@ -90,15 +90,20 @@ class ControlTiempoController
         ];
     }
 
-    private function obtenerIncapacidadesActivas(): array
+    private function obtenerIncapacidadesActivas(string $token): array
     {
-        try {
-            return Incapacidad::where("estado", "aprobada")
-                ->orderBy("fecha_fin")
-                ->get()
-                ->toArray();
-        } catch (Exception $e) {
-            throw new Exception("No se pudieron consultar las incapacidades aprobadas", 500);
+        // Las incapacidades pertenecen a ms-incapacidades: se consultan por API.
+        $incapacidadesUrl = HttpClient::serviceUrl('INCAPACIDADES_URL', 'http://127.0.0.1:8002');
+        $respuesta = HttpClient::get($incapacidadesUrl . '/incapacidades?estado=aprobada', $token);
+
+        if (!$respuesta['ok']) {
+            throw new Exception(
+                'No se pudieron consultar las incapacidades aprobadas: '
+                    . ($respuesta['error'] ?? 'servicio no disponible'),
+                503
+            );
         }
+
+        return is_array($respuesta['data']) ? $respuesta['data'] : [];
     }
 }

@@ -10,6 +10,7 @@ return function (App $app) {
     $app->post('/api/auth/login', [AuthRepository::class, 'login']);
     $app->post('/api/auth/logout', [AuthRepository::class, 'logout']);
     $app->get('/api/auth/validate', [AuthRepository::class, 'validate']);
+    $app->get('/api/auth/usuarios', [AuthRepository::class, 'buscarUsuario'])->add(new TokenMiddleware());
     $app->post('/api/auth/register', [AuthRepository::class, 'register']);
 
     $app->group('/api/tokens', function (RouteCollectorProxy $group) {

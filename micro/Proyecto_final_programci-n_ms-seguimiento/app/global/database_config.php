@@ -2,6 +2,8 @@
 
 use Illuminate\Database\Capsule\Manager as Capsule;
 
+$envFile = $envFile ?? __DIR__ . '/../../.env';
+
 if (is_file($envFile)) {
     foreach (parse_ini_file($envFile, false, INI_SCANNER_RAW) ?: [] as $key => $value) {
         if (getenv($key) === false) {
@@ -16,7 +18,7 @@ $capsule->addConnection([
     'driver'    => 'mysql',
     'host'      => getenv('DB_HOST') ?: '127.0.0.1',
     'port'      => (int) (getenv('DB_PORT') ?: 3306),
-    'database'  => getenv('DB_DATABASE') ?: 'sistema web de gestión de incapacidades médicas',
+    'database'  => getenv('DB_DATABASE') ?: 'ms_seguimiento',
     'username'  => getenv('DB_USERNAME') ?: 'root',
     'password'  => getenv('DB_PASSWORD') ?: '',
     'charset'   => 'utf8mb4',

@@ -2,15 +2,15 @@
 
 namespace App\Controllers;
 
-use App\Models\Empleado;
 use App\Models\Incapacidad;
+use App\Support\HttpClient;
 
 class ReporteController
 {
-    function resumenGeneral(): array
+    function resumenGeneral(string $token): array
     {
         return [
-            'total_empleados' => Empleado::count(),
+            'total_empleados' => $this->contarEmpleados($token),
             'total_incapacidades' => Incapacidad::count(),
             'dias_totales_incapacidad' => (int) Incapacidad::sum('dias_incapacidad'),
             'por_estado' => [
@@ -31,8 +31,7 @@ class ReporteController
 
     function reportePorFechas(string $fecha_inicio, string $fecha_fin): array
     {
-        $incapacidades = Incapacidad::with('empleado')
-            ->whereBetween('fecha_inicio', [$fecha_inicio, $fecha_fin])
+        $incapacidades = Incapacidad::whereBetween('fecha_inicio', [$fecha_inicio, $fecha_fin])
             ->get();
 
         return [
@@ -42,5 +41,19 @@ class ReporteController
             'dias_acumulados' => (int) $incapacidades->sum('dias_incapacidad'),
             'detalle' => $incapacidades
         ];
+    }
+
+    private function contarEmpleados(string $token): int
+    {
+        // La plantilla de empleados vive en ms-empleados y se consulta por API.
+        $empleadosUrl = HttpClient::serviceUrl('EMPLEADOS_URL', 'http://127.0.0.1:8001');
+        $respuesta = HttpClient::get($empleadosUrl . '/empleados', $token);
+
+        if ($respuesta['ok'] && is_array($respuesta['data'])) {
+            return count($respuesta['data']);
+        }
+
+        // Respaldo local si el servicio de empleados no está disponible.
+        return (int) Incapacidad::distinct()->count('empleado_id');
     }
 }

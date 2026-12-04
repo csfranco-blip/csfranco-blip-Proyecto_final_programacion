@@ -2,7 +2,7 @@
 
 namespace App\Middlewares;
 
-use Illuminate\Database\Capsule\Manager as Capsule;
+use App\Support\HttpClient;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
@@ -20,20 +20,22 @@ class TokenMiddleware
         }
 
         try {
-            $usuario = Capsule::table('usuarios')
-                ->where('token', $token)
-                ->where('sesion_activa', true)
-                ->where('estado', 'activo')
-                ->first();
+            // La sesión se valida contra el microservicio de autenticación.
+            $authUrl = HttpClient::serviceUrl('AUTH_URL', 'http://127.0.0.1:8000');
+            $result = HttpClient::get($authUrl . '/api/auth/validate', $token);
         } catch (Throwable $e) {
             return $this->unauthorized('No fue posible validar la sesión');
         }
 
-        if (!$usuario) {
-            return $this->unauthorized('Token inválido o sesión inactiva');
+        $usuario = $result['data'] ?? null;
+
+        if (!$result['ok'] || !is_array($usuario) || empty($usuario['valido'])) {
+            return $this->unauthorized($result['error'] ?? 'Token inválido o sesión inactiva');
         }
 
-        $request = $request->withAttribute('auth_user', (array) $usuario);
+        $request = $request
+            ->withAttribute('auth_user', $usuario)
+            ->withAttribute('auth_token', $token);
 
         return $handler->handle($request);
     }

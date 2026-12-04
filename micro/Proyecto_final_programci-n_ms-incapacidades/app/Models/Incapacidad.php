@@ -19,9 +19,4 @@ class Incapacidad extends Model
         'dias_incapacidad',
         'estado'
     ];
-
-    public function empleado()
-    {
-        return $this->belongsTo(Empleado::class, 'empleado_id');
-    }
 }

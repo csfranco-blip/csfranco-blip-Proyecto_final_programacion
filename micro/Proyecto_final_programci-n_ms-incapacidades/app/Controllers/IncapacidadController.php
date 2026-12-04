@@ -2,8 +2,8 @@
 
 namespace App\Controllers;
 
-use App\Models\Empleado;
 use App\Models\Incapacidad;
+use App\Support\HttpClient;
 use DateTimeImmutable;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
@@ -23,7 +23,7 @@ class IncapacidadController
 
     function get_incapacidades(array $filtros = []): Collection
     {
-        $query = Incapacidad::with('empleado');
+        $query = Incapacidad::query();
 
         if (!empty($filtros['estado'])) {
             $this->validarEstado($filtros['estado']);
@@ -69,20 +69,19 @@ class IncapacidadController
 
     function get_incapacidades_por_empleado(int $empleado_id): Collection
     {
-        return Incapacidad::with('empleado')
-            ->where('empleado_id', $empleado_id)
+        return Incapacidad::where('empleado_id', $empleado_id)
             ->orderBy('fecha_inicio', 'desc')
             ->get();
     }
 
     function find_incapacidad(int $id): Incapacidad
     {
-        return Incapacidad::with('empleado')->findOrFail($id);
+        return Incapacidad::findOrFail($id);
     }
 
-    function create(array $data): Incapacidad
+    function create(array $data, string $token): Incapacidad
     {
-        $datos = $this->prepararDatos($data);
+        $datos = $this->prepararDatos($data, $token);
 
         $this->validarDuplicado(
             $datos['empleado_id'],
@@ -94,15 +93,15 @@ class IncapacidadController
         $this->asignarDatos($incapacidad, $datos);
         $incapacidad->save();
 
-        return $incapacidad->fresh(['empleado']);
+        return $incapacidad->fresh();
     }
 
-    function update(int $id, array $data): Incapacidad
+    function update(int $id, array $data, string $token): Incapacidad
     {
         $incapacidad = Incapacidad::findOrFail($id);
 
         $actual = $incapacidad->toArray();
-        $datos = $this->prepararDatos(array_merge($actual, $data), $id);
+        $datos = $this->prepararDatos(array_merge($actual, $data), $token, $id);
 
         $this->validarTransicion((string) $incapacidad->estado, (string) $datos['estado']);
 
@@ -116,7 +115,7 @@ class IncapacidadController
         $this->asignarDatos($incapacidad, $datos);
         $incapacidad->save();
 
-        return $incapacidad->fresh(['empleado']);
+        return $incapacidad->fresh();
     }
 
     function finalizar(int $id): Incapacidad
@@ -127,7 +126,7 @@ class IncapacidadController
         $incapacidad->estado = 'finalizada';
         $incapacidad->save();
 
-        return $incapacidad->fresh(['empleado']);
+        return $incapacidad->fresh();
     }
 
     function delete(int $id): Incapacidad
@@ -137,7 +136,7 @@ class IncapacidadController
         return $incapacidad;
     }
 
-    private function prepararDatos(array $data, ?int $idExcluir = null): array
+    private function prepararDatos(array $data, string $token, ?int $idExcluir = null): array
     {
         $requeridos = [
             'empleado_id',
@@ -156,8 +155,23 @@ class IncapacidadController
 
         $empleadoId = (int) $data['empleado_id'];
 
-        if ($empleadoId <= 0 || !Empleado::whereKey($empleadoId)->exists()) {
+        if ($empleadoId <= 0) {
             throw new Exception("El empleado indicado no existe", 404);
+        }
+
+        // El empleado pertenece a otro microservicio: se valida por su API REST.
+        $empleadosUrl = HttpClient::serviceUrl('EMPLEADOS_URL', 'http://127.0.0.1:8001');
+        $respuestaEmpleado = HttpClient::get($empleadosUrl . '/empleados/' . $empleadoId, $token);
+
+        if ($respuestaEmpleado['status'] === 404) {
+            throw new Exception("El empleado indicado no existe", 404);
+        }
+
+        if (!$respuestaEmpleado['ok'] || !is_array($respuestaEmpleado['data'])) {
+            throw new Exception(
+                "No fue posible validar el empleado: " . ($respuestaEmpleado['error'] ?? 'servicio no disponible'),
+                503
+            );
         }
 
         $fechaInicio = (string) $data['fecha_inicio'];

@@ -65,7 +65,7 @@ class IncapacidadRepository
     {
         try {
             $data = $this->getBodyData($request);
-            $row = $this->controller->create($data);
+            $row = $this->controller->create($data, $this->tokenFromRequest($request));
             $response->getBody()->write($row->toJson());
             return $response->withStatus(201)->withHeader("Content-Type", "application/json");
         } catch (Exception $e) {
@@ -77,7 +77,7 @@ class IncapacidadRepository
     {
         try {
             $data = $this->getBodyData($request);
-            $row = $this->controller->update((int) $args['id'], $data);
+            $row = $this->controller->update((int) $args['id'], $data, $this->tokenFromRequest($request));
             $response->getBody()->write($row->toJson());
             return $response->withHeader("Content-Type", "application/json");
         } catch (ModelNotFoundException $ex) {
@@ -111,6 +111,17 @@ class IncapacidadRepository
         } catch (Exception $e) {
             return $this->error($response, $e);
         }
+    }
+
+    private function tokenFromRequest(Request $request): string
+    {
+        $authHeader = trim($request->getHeaderLine('Authorization'));
+
+        if ($authHeader === '') {
+            return '';
+        }
+
+        return trim(preg_replace('/^Bearer\s+/i', '', $authHeader));
     }
 
     private function getBodyData(Request $request): array

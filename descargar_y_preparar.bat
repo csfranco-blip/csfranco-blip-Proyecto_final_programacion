@@ -3,6 +3,10 @@ setlocal EnableExtensions
 chcp 65001 >nul
 title Descargar y preparar - Sistema de Incapacidades
 
+rem Este repositorio y sus dependencias son publicos. No usar credenciales
+rem antiguas evita el error "Respuesta de autenticacion invalida".
+set "COMPOSER_AUTH={}"
+
 rem ---------------------------------------------------------------------------
 rem  Configuracion
 rem ---------------------------------------------------------------------------
@@ -38,7 +42,7 @@ for %%I in ("%PROJECT_DIR%") do set "PROJECT_DIR=%%~fI"
 echo.
 echo ===========================================================================
 echo  Sistema Web de Gestion de Incapacidades Medicas
-echo  Descarga y preparacion automatica (Modo PHP 8.0)
+echo  Descarga y preparacion automatica (PHP 8.2 o superior)
 echo ===========================================================================
 echo  Proyecto: %PROJECT_DIR%
 echo.
@@ -80,11 +84,15 @@ echo.
 echo === Clonando repositorio ===
 echo     %REPO_URL%
 echo.
-git clone --branch "%REPO_BRANCH%" --single-branch "%REPO_URL%" "%PROJECT_DIR%"
+git -c credential.helper= clone --branch "%REPO_BRANCH%" --single-branch "%REPO_URL%" "%PROJECT_DIR%"
 if errorlevel 1 (
     echo.
     echo [ERROR] No se pudo clonar el repositorio.
-    echo         Verifica la conexion a Internet y que Git tenga acceso a GitHub.
+    echo         Verifica la conexion a Internet. Si GitHub guardo credenciales invalidas,
+    echo         ejecuta una sola vez:
+    echo           cmdkey /delete:LegacyGeneric:target=git:https://github.com
+    echo           git credential-manager erase
+    echo         Luego vuelve a ejecutar este script.
     goto :fail
 )
 
@@ -95,7 +103,7 @@ if not exist "%PROJECT_DIR%\micro\Proyecto_final_programci-n_ms-auth\composer.js
 )
 
 rem ---------------------------------------------------------------------------
-rem  5) Crear .env y ejecutar composer update para PHP 8.0
+rem  5) Crear .env e instalar las dependencias bloqueadas
 rem ---------------------------------------------------------------------------
 :prepare
 echo.
@@ -113,8 +121,11 @@ echo.
 echo  Proyecto: %PROJECT_DIR%
 echo.
 echo  Siguientes pasos:
-echo    1. Importar la base de datos:
-echo       "%PROJECT_DIR%\database\incapacidades.sql"
+echo    1. Importar las 4 bases de datos independientes:
+echo       "%PROJECT_DIR%\database\ms_auth.sql"
+echo       "%PROJECT_DIR%\database\ms_empleados.sql"
+echo       "%PROJECT_DIR%\database\ms_incapacidades.sql"
+echo       "%PROJECT_DIR%\database\ms_seguimiento.sql"
 echo    2. Iniciar los cuatro microservicios en los puertos 8000, 8001, 8002 y 8003.
 echo    3. Iniciar el frontend en el puerto 8080:
 echo       cd "%PROJECT_DIR%\front"
@@ -140,7 +151,7 @@ if errorlevel 1 (
 where php >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] PHP no esta instalado o no esta en el PATH.
-    echo         Instala PHP 8.0 o superior, o agrega php.exe de XAMPP al PATH.
+    echo         Instala PHP 8.2 o superior, o agrega php.exe de XAMPP al PATH.
     exit /b 1
 )
 
@@ -154,8 +165,16 @@ if not defined PHP_MAJOR (
     exit /b 1
 )
 
+set "PHP_MINOR="
+for /f "tokens=2 delims=." %%V in ('php -r "echo PHP_VERSION;" 2^>nul') do set "PHP_MINOR=%%V"
+
 if %PHP_MAJOR% LSS 8 (
-    echo [ERROR] Se requiere PHP 8.0 o superior. Version detectada: %PHP_FULL%
+    echo [ERROR] Se requiere PHP 8.2 o superior. Version detectada: %PHP_FULL%
+    exit /b 1
+)
+
+if %PHP_MAJOR% EQU 8 if %PHP_MINOR% LSS 2 (
+    echo [ERROR] Se requiere PHP 8.2 o superior. Version detectada: %PHP_FULL%
     exit /b 1
 )
 
@@ -191,7 +210,7 @@ if not exist "%SERVICE_DIR%\.env" (
 )
 
 echo.
-echo === Composer update (adaptando a PHP 8.0): %SERVICE_NAME% ===
+echo === Instalando dependencias (PHP %PHP_FULL%): %SERVICE_NAME% ===
 pushd "%SERVICE_DIR%"
 if errorlevel 1 (
     echo [ERROR] No se pudo acceder a:
@@ -199,15 +218,20 @@ if errorlevel 1 (
     exit /b 1
 )
 
-if exist "composer.lock" del /f /q "composer.lock"
-call composer update --no-interaction --prefer-dist
+call composer install --no-interaction --prefer-dist
 set "COMPOSER_EXIT=%ERRORLEVEL%"
 popd
 
 if not "%COMPOSER_EXIT%"=="0" (
     echo.
-    echo [ERROR] composer update fallo en %SERVICE_NAME% ^(codigo %COMPOSER_EXIT%^).
-    echo         Revisa la salida anterior y la compatibilidad de las dependencias con PHP 8.0.
+    echo [ERROR] composer install fallo en %SERVICE_NAME% ^(codigo %COMPOSER_EXIT%^).
+    echo         Si aparece "Respuesta de autenticacion invalida" o "Bad credentials",
+    echo         elimina el token o credencial antigua de Composer y vuelve a ejecutar:
+    echo           composer config --global --unset github-oauth.github.com
+    echo           composer clear-cache
+    echo         Si el problema procede de Git Credential Manager:
+    echo           git credential-manager erase
+    echo         Luego vuelve a ejecutar este script.
     exit /b 1
 )
 
